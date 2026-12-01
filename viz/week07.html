@@ -64,7 +64,7 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
   <!-- ================= Panel 1: dispersion ================= -->
   <section class="card">
     <h2>יחס הנפיצה וספירת אופני התנודה</h2>
-    <p class="sub">לחצו או גררו על הגרף כדי לבחור וקטור גל וענף. הנקודות על העקומה הן ערכי k המותרים בשרשרת של N תאים, והן מרווחות באופן אחיד ב-k. כל נקודה מוטלת ימינה אל ציר התדירות, ומשם נבנית צפיפות המצבים g(ω): במקום שבו העקומה שטוחה, הרבה נקודות נופלות על אותו תחום תדירויות. היחידות: <span class="num">a = K₁ = m₁ = 1</span>, כאשר a הוא אורך תא היחידה.</p>
+    <p class="sub">לחצו או גררו על הגרף כדי לבחור וקטור גל וענף. הנקודות על העקומה הן ערכי k המותרים בשרשרת של N תאים, והן מרווחות באופן אחיד ב-k. כל נקודה מוטלת ימינה אל ציר התדירות, ומשם נבנית צפיפות המצבים g(ω): במקום שבו העקומה שטוחה, הרבה נקודות נופלות על אותו תחום תדירויות. היחידות: <span class="num">a = K₁ = m₁ = 1</span>, כאשר a הוא המרחק בין אטומים שכנים; בשרשרת עם בסיס זה המרחק הממוצע, ותא היחידה באורך 2a.</p>
     <canvas id="cd" width="680" height="420" aria-label="יחס הנפיצה וצפיפות המצבים"></canvas>
     <div class="legend" id="dleg"></div>
     <div class="ctlrow">
@@ -131,7 +131,8 @@ function label(ctx,t,x,y,col,size,align,base){ ctx.font=`500 ${size||13}px `+css
 const fmt = (x,d) => (Math.abs(x)<5e-4?0:x).toFixed(d===undefined?3:d);
 
 /* ---------------- physics ---------------- */
-// State. Cell length a = 1. Monoatomic: spacing 1, spring K1 = 1, mass 1.
+// State. Internally k is in units of 1/(cell length) and the cell length is 1. Monoatomic: spacing a = cell, spring K1 = 1, mass 1.
+// Diatomic: the cell is 2a (a = mean atom spacing, as in tutorial 7), so everything shown to the user uses ka = k_int/2 and v_g = 2 dω/dk_int.
 // Diatomic: atom A (mass 1) at x = n, atom B (mass m2) at x = n + 1/2; spring K2 inside the cell (A_n-B_n), K1 = 1 between cells (B_n-A_{n+1}).
 const S = { s:"di", K2:2, m2:1, zone:"red", k:0.35*PI, br:0, playing:true, t:0, wave:false, alias:false, N:24 };
 const DWIN = 0.1;      // frequency window of the mode count in the info box
@@ -202,7 +203,9 @@ function drawDisp(){
   ctx.strokeStyle=css("--line"); ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,h-B); ctx.lineTo(w-R,h-B); ctx.stroke();
   const ticks=ext?[-2,-1,0,1,2]:[-1,-0.5,0,0.5,1];
-  const tl=t=>t===0?"0":(t===1?"π":t===-1?"−π":(t<0?"−":"")+Math.abs(t)+"π");
+  const sc=S.s==="di"?0.5:1;     // displayed k a = sc * internal k (diatomic: a is half the cell)
+  const tl=t=>{ const v=t*sc; if(v===0) return "0"; const sg=v<0?"−":"", a=Math.abs(v);
+    return sg+(a===1?"π":a===0.5?"π/2":a===0.25?"π/4":a+"π"); };
   ticks.forEach(t=>{ const x=X(t*PI); label(ctx,tl(t),x,h-B+14,css("--muted"),12); });
   [-1,1].forEach(t=>{ const x=X(t*PI); ctx.setLineDash([4,4]); ctx.strokeStyle=css("--muted"); ctx.globalAlpha=.5; ctx.beginPath(); ctx.moveTo(x,T); ctx.lineTo(x,h-B); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; });
   label(ctx,"k  (units of 1/a)",(L+xs)/2,h-8,css("--muted"),12);
@@ -263,9 +266,9 @@ $("cd").addEventListener("pointermove",e=>{ if(dragging) pick(e); });
 $("cd").addEventListener("pointerup",()=>{ dragging=false; });
 
 function info(){
-  const kr=reduce(S.k), e=eig(kr), w=e.w[S.br], vg=groupVel(S.k,S.br);
+  const kr=reduce(S.k), e=eig(kr), w=e.w[S.br], sc=S.s==="di"?0.5:1, vg=groupVel(S.k,S.br)/sc;
   let s=`<h3>הנקודה שנבחרה</h3>
-  <p><span class="num">k a/π = ${fmt(S.k/PI)}</span>${Math.abs(S.k-kr)>1e-9&&Math.abs(Math.abs(S.k)-PI)>1e-9?` (שקול ל-<span class="num">${fmt(kr/PI)}</span> באזור הראשון)`:""}</p>
+  <p><span class="num">k a/π = ${fmt(sc*S.k/PI)}</span>${Math.abs(S.k-kr)>1e-9&&Math.abs(Math.abs(S.k)-PI)>1e-9?` (שקול ל-<span class="num">${fmt(sc*kr/PI)}</span> באזור הראשון)`:""}</p>
   <p><span class="num">ω = ${fmt(w)}</span>, ומהירות החבורה <span class="num">v_g = dω/dk = ${fmt(vg)}</span></p>`;
   if(S.s==="di"){
     const [A,B]=e.v[S.br], rA=Math.hypot(...A), rB=Math.hypot(...B);
@@ -278,7 +281,7 @@ function info(){
   }
   const nm=S.N*(S.s==="mono"?1:2);
   s+=`<h3 style="margin-top:10px">ספירת אופני התנודה</h3>
-  <p><span class="num">N = ${S.N}</span> תאים: <b>${S.N}</b> ערכי k מותרים באזור ברילואן הראשון, במרווח <span class="num">2π/(Na)</span>, ובסך הכול <b>${nm}</b> אופני תנודה, אחד לכל אטום.</p>
+  <p><span class="num">N = ${S.N}</span> תאים: <b>${S.N}</b> ערכי k מותרים באזור ברילואן הראשון, במרווח <span class="num">${S.s==="mono"?"2π/(Na)":"π/(Na)"}</span>, ובסך הכול <b>${nm}</b> אופני תנודה, אחד לכל אטום.</p>
   <p>אופני תנודה בחלון <span class="num">Δω = ${DWIN}</span> סביב התדירות שנבחרה: <b>${countNear(w)}</b></p>`;
   $("dinfo").innerHTML=s;
 }
