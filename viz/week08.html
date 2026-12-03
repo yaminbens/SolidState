@@ -50,7 +50,10 @@ output{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;
   .lede{max-width:none}
   .duo{gap:14px}
   .card{padding:14px}
-  .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+  /* RTL: the first column (bands) is on the right; the atom-motion card on the left gets the larger share */
+  .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:stretch}
+  h1{font-size:22px}
+  .lede{font-size:14px}
   .duo>.card{display:flex;flex-direction:column}
   .duo>.card>.ctlrow{margin-top:auto;padding-top:12px}
   #dkinfo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4px 24px;align-items:start}
@@ -96,7 +99,7 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
   <section class="card">
     <h2>תנועת האטומים</h2>
     <p class="sub">גררו כדי לסובב. החץ הכתום הוא כיוון וקטור הגל, והחץ הכחול הוא כיוון הקיטוב (התזוזה מוגדלת). האטומים בצבע כהה יותר קרובים יותר אליכם. הקווים הם הקשרים לשכנים הקרובים: העובי שלהם הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותם, והצבע הוא <span class="num">(R̂·e)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שנגזר.</p>
-    <canvas id="cm" width="680" height="440" data-rwide="0.56" aria-label="תנועת האטומים"></canvas>
+    <canvas id="cm" width="680" height="440" data-rwide="0.62" data-hwide="0.40" aria-label="תנועת האטומים"></canvas>
     <div class="legend"><span>נמתח (κ_L)</span><span class="grad"></span><span>נגזר (κ_T)</span></div>
     <div class="ctlrow">
       <div class="ctl"><div><button class="act" id="play" type="button">עצור</button></div></div>
@@ -133,8 +136,8 @@ function setupCanvas(c){
   const dpr=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth||c.width;
   if(!c.dataset.r0) c.dataset.r0=c.height/c.width;          // aspect ratio from the width/height attributes
   const wide=window.matchMedia&&window.matchMedia("(min-width:1100px)").matches;
-  // side-by-side layout: both graphs the same height, at most 30% of the window height
-  const ratio=wide?Math.min(c.dataset.rwide?+c.dataset.rwide:+c.dataset.r0,0.30*window.innerHeight/w):+c.dataset.r0;
+  // side-by-side layout: each graph's height is capped by a share of the window height (data-hwide; default 30%)
+  const ratio=wide?Math.min(c.dataset.rwide?+c.dataset.rwide:+c.dataset.r0,(c.dataset.hwide?+c.dataset.hwide:0.30)*window.innerHeight/w):+c.dataset.r0;
   const W=Math.round(w*dpr), H=Math.round(w*ratio*dpr);
   if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
   const ctx=c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h:w*ratio};
