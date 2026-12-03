@@ -56,9 +56,11 @@ output{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;
   .lede{font-size:14px}
   .duo>.card{display:flex;flex-direction:column}
   .duo>.card>.ctlrow{margin-top:auto;padding-top:12px}
-  #dkinfo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4px 24px;align-items:start}
-  #dkinfo>.tbl{grid-row:1 / span 2;margin:0}
+  #dkinfo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:4px 28px;align-items:start}
+  #dkinfo>.tbl{margin:0}
+  #dkinfo>.matrow{flex-direction:column;align-items:flex-start;gap:6px}
   #dkinfo>p{margin-top:0}
+  #dkinfo>div>p{margin:0 0 4px}
 }
 button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:5px 14px;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;align-items:center}
@@ -68,9 +70,13 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
 .tbl th{color:var(--muted);font-weight:500}
 .tbl tr.zero td{color:var(--muted)}
 .mat{display:inline-grid;grid-template-columns:repeat(3,auto);gap:2px 16px;font-family:var(--f-num);direction:ltr;font-size:13px;padding:4px 10px;border-left:2px solid var(--muted);border-right:2px solid var(--muted);border-radius:4px;vertical-align:middle}
+.eqline{direction:ltr;text-align:left;margin:6px 0}
 .matrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .cmwrap{position:relative}
-.cmwrap>#play{position:absolute;top:10px;left:10px;opacity:.92}
+.cmwrap>.ovl{position:absolute;top:10px;left:10px;display:flex;gap:6px;direction:ltr}
+.cmwrap .act{opacity:.94}
+button.act.alt{background:var(--panel);color:var(--blue);border:1px solid var(--blue)}
+button.act.alt[aria-pressed=true]{background:var(--blue);color:#fff}
 </style>
 </head>
 <body>
@@ -83,7 +89,7 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
   <div class="duo">
   <section class="card">
     <h2>הענפים לאורך מסלול בין נקודות סימטריה</h2>
-    <p class="sub">הצבע הוא החלק האורכי של הקיטוב, <span class="num">|k̂·e|²</span>. לחצו או גררו על הגרף כדי לבחור וקטור גל וענף. היחידות: <span class="num">a = m = κ_L = 1</span>, כאשר a הוא צלע הקובייה.</p>
+    <p class="sub">הצבע הוא החלק האורכי של הקיטוב, <span class="num">|k̂·ε|²</span>. לחצו או גררו על הגרף כדי לבחור וקטור גל וענף. היחידות: <span class="num">a = m = κ_L = 1</span>, כאשר a הוא צלע הקובייה.</p>
     <canvas id="cb" width="680" height="380" aria-label="ענפי הפונונים"></canvas>
     <div class="legend"><span>אורכי</span><span class="grad"></span><span>רוחבי</span></div>
     <div class="ctlrow">
@@ -100,15 +106,15 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
 
   <section class="card">
     <h2>תנועת האטומים</h2>
-    <p class="sub">גררו כדי לסובב. החץ הכתום הוא כיוון וקטור הגל, והחץ הכחול הוא כיוון הקיטוב (התזוזה מוגדלת). האטומים בצבע כהה יותר קרובים יותר אליכם. הקווים הם הקשרים לשכנים הקרובים: העובי שלהם הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותם, והצבע הוא <span class="num">(R̂·e)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שנגזר.</p>
-    <div class="cmwrap"><canvas id="cm" width="680" height="440" data-rwide="0.62" data-hwide="0.52" aria-label="תנועת האטומים"></canvas><button class="act" id="play" type="button">עצור</button></div>
+    <p class="sub">גררו כדי לסובב. החץ הכתום הוא וקטור הגל והכחול הוא הקיטוב (התזוזה מוגדלת), ואטום כהה קרוב יותר אליכם. העובי של קשר הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותו, והצבע הוא <span class="num">(R̂·ε)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שנגזר. הכפתור "מישורים" מצייר, לאורך ציר סימטריה, את המישורים הניצבים ל-k, שכל אחד מהם זז כגוף אחד, ומדגיש את הקשרים של אטום אחד אל המישור הבא.</p>
+    <div class="cmwrap"><canvas id="cm" width="680" height="440" data-rwide="0.62" data-hwide="0.48" aria-label="תנועת האטומים"></canvas><div class="ovl"><button class="act" id="play" type="button">עצור</button><button class="act alt" id="pl" type="button" aria-pressed="false">מישורים</button></div></div>
     <div class="legend"><span>נמתח (κ_L)</span><span class="grad"></span><span>נגזר (κ_T)</span></div>
   </section>
   </div>
 
   <section class="card">
     <h2>המטריצה הדינמית כסכום על הקשרים</h2>
-    <p class="sub">כל קשר <span class="num">R</span> תורם ל-<span class="num">D(k)</span> את המטריצה <span class="num">2sin²(k·R/2)·[κ_T·I + (κ_L−κ_T)·R̂R̂ᵀ]</span>. הטבלה מקבצת את הקשרים לפי הפאזה <span class="num">k·R</span>, ומראה מה כל קבוצה תורמת ל-<span class="num">ω²</span> של האופן שנבחר: במתיחה, דרך <span class="num">κ_L</span>, ובגזירה, דרך <span class="num">κ_T</span>. קשרים עם <span class="num">k·R = 0</span> זזים כגוף אחד ואינם תורמים.</p>
+    <p class="sub">כל קשר <span class="num">R</span> תורם ל-<span class="num">D(k)</span> את המטריצה <span class="num">2sin²(k·R/2)·[κ_T·I + (κ_L−κ_T)·R̂R̂ᵀ]</span>. לאורך ציר סימטריה הטבלה מקבצת את הקשרים לפי המישור <span class="num">n</span> שאליו הם מגיעים ונותנת לכל מישור את הקפיץ <span class="num">K_n</span> של הקיטוב שנבחר; בכיוון אחר היא מקבצת אותם לפי הפאזה <span class="num">k·R</span>. התרומה ל-<span class="num">ω²</span> מתחלקת למתיחה, דרך <span class="num">κ_L</span>, ולגזירה, דרך <span class="num">κ_T</span>.</p>
     <div class="box" id="dkinfo"></div>
   </section>
 </div>
@@ -153,7 +159,9 @@ const LAT = {
 };
 for(const a of [-1,1]) for(const b of [-1,1]){ LAT.FCC.nb.push([a/2,b/2,0],[a/2,0,b/2],[0,a/2,b/2]); }
 
-const S = { s:"FCC", kt:0.3, sel:{x:0.3, br:2}, playing:true, t:0, yaw:-0.6, pitch:0.45 };
+const S = { s:"FCC", kt:0.3, sel:{x:0.3, br:2}, playing:true, t:0, yaw:-0.6, pitch:0.45, planes:false };
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=v=>{const n=Math.hypot(...v); return v.map(x=>x/n);};
 
 function dyn(k){
   const D=[[0,0,0],[0,0,0],[0,0,0]], nb=LAT[S.s].nb;
@@ -249,7 +257,7 @@ function info(){
   const ax = n===0 ? "במרכז האזור כל שלושת הענפים מתאפסים." : n>1 ? `לאורך <span class="num">k̂</span> יש ציר סיבוב מסדר <span class="num">${n}</span>${n>=3?", ולכן שני הענפים הרוחביים חייבים להיות מנוונים.":", שאינו מחייב ניוון."}` : `לאורך <span class="num">k̂</span> אין ציר סיבוב של הגביש.`;
   $("binfo").innerHTML=`<h3>האופן שנבחר</h3>
   <p>וקטור הגל <span class="num">k = (2π/a)(${kk.map(v=>fmt(v,2)).join(", ")})</span></p>
-  <p>תדירות <span class="num">ω = ${fmt(q.w)}</span>, וחלק אורכי <span class="num">|k̂·e|² = ${Math.hypot(...k)>1e-9?fmt(q.L,2):"–"}</span></p>
+  <p>תדירות <span class="num">ω = ${fmt(q.w)}</span>, וחלק אורכי <span class="num">|k̂·ε|² = ${Math.hypot(...k)>1e-9?fmt(q.L,2):"–"}</span></p>
   <p>${deg>1?`האופן מנוון: <span class="num">${deg}</span> ענפים בתדירות הזו.`:"האופן אינו מנוון."}</p>
   <p>${ax}</p>`;
 }
@@ -265,12 +273,41 @@ function groups(){
   }
   return {k,q,list:[...G.values()].sort((a,b)=>b.ph-a.ph)};
 }
+/* planes perpendicular to k: only where k lies along a rotation axis of the cube, so that the
+   polarisations are fixed by symmetry and each one is a chain of planes with one spring K_n per plane */
+function planeInfo(k){
+  const kn=Math.hypot(...k); if(kn<1e-9||axisOrder(k)<2) return null;
+  const u=k.map(v=>v/kn), pr=LAT[S.s].nb.map(r=>Math.abs(dot(r,u))).filter(p=>p>1e-6);
+  return {u, kn, d:Math.min(...pr)};
+}
+function planeGroups(k,q,pinf){
+  const {u,d}=pinf, e=q.e, M=new Map();
+  for(const r of LAT[S.s].nb){
+    const rh=unit(r), m=Math.round(dot(r,u)/d), s=2*Math.sin(dot(k,r)/2)**2, f=dot(rh,e)**2, key=Math.abs(m);
+    if(!M.has(key)) M.set(key,{n:key,nb:0,w:s,str:0,shr:0,K:0});
+    const g=M.get(key); g.nb++; g.str+=s*f; g.shr+=s*S.kt*(1-f); if(m>0) g.K+=f+S.kt*(1-f);   // K_n: bonds from one atom to plane +n
+  }
+  return [...M.values()].sort((a,b)=>a.n-b.n);
+}
 function dkInfo(){
-  const {k,q,list}=groups(), D=dyn(k), tot=list.reduce((s,g)=>s+g.str+g.shr,0);
+  const {k,q,list}=groups(), D=dyn(k), tot=list.reduce((s,g)=>s+g.str+g.shr,0), pinf=planeInfo(k);
   const rows=list.map(g=>`<tr class="${g.w<1e-9?"zero":""}"><td><span class="num">${fmt(g.ph/PI,3)}π</span></td><td><span class="num">${g.n}</span></td><td><span class="num">${fmt(g.w)}</span></td><td><span class="num">${fmt(g.str)}</span></td><td><span class="num">${fmt(g.shr)}</span></td></tr>`).join("");
   const mat=D.map(r=>r.map(v=>`<span>${fmt(v)}</span>`).join("")).join("");
-  $("dkinfo").innerHTML=`<table class="tbl"><thead><tr><th>|k·R|</th><th>קשרים</th><th>2sin²(k·R/2)</th><th>במתיחה</th><th>בגזירה</th></tr></thead><tbody>${rows}</tbody></table>
-  <p>סכום התרומות: <span class="num">${fmt(tot)}</span>, וזה <span class="num">ω² = ${fmt(q.w*q.w)}</span> של האופן שנבחר (ביחידות <span class="num">κ_L/m</span>).</p>
+  let body;
+  if(pinf){
+    const L=planeGroups(k,q,pinf), tp=L.reduce((s,g)=>s+g.str+g.shr,0);
+    const pr=L.map(g=>`<tr class="${g.n===0?"zero":""}"><td><span class="num">${g.n}</span></td><td><span class="num">${g.nb}</span></td><td><span class="num">${fmt(g.w)}</span></td><td><span class="num">${fmt(g.str)}</span></td><td><span class="num">${fmt(g.shr)}</span></td><td><span class="num">${g.n===0?"–":fmt(g.K)}</span></td></tr>`).join("");
+    const terms=L.filter(g=>g.n>0).map(g=>`4·${fmt(g.K)}·${fmt(g.w/2)}`).join(" + ");
+    body=`<table class="tbl"><thead><tr><th>מישור n</th><th>קשרים</th><th>2sin²(nkd/2)</th><th>במתיחה</th><th>בגזירה</th><th>קפיץ K_n</th></tr></thead><tbody>${pr}</tbody></table>
+    <div><p>שרשרת של מישורים במרווח <span class="num">d = ${fmt(pinf.d)}a</span>, והנוסחה של סעיף 4 בתרגול:</p>
+    <p class="eqline"><span class="num">mω² = Σ 4K_n sin²(nkd/2) = ${terms} = ${fmt(tp)}</span></p>
+    <p>וזה בדיוק <span class="num">ω²</span> של האופן שנבחר.</p></div>`;
+  } else {
+    const note=Math.hypot(...k)<1e-9?"במרכז האזור כל התרומות מתאפסות.":"לאורך k אין ציר סיבוב של הגביש, ולכן הקיטובים אינם נקבעים מסימטריה ואין קפיץ אחד לכל מישור; כאן הקשרים מקובצים לפי הפאזה.";
+    body=`<table class="tbl"><thead><tr><th>|k·R|</th><th>קשרים</th><th>2sin²(k·R/2)</th><th>במתיחה</th><th>בגזירה</th></tr></thead><tbody>${rows}</tbody></table>
+    <p>סכום התרומות: <span class="num">${fmt(tot)}</span>, וזה <span class="num">ω² = ${fmt(q.w*q.w)}</span> של האופן שנבחר (ביחידות <span class="num">κ_L/m</span>). ${note}</p>`;
+  }
+  $("dkinfo").innerHTML=`${body}
   <div class="matrow"><span>המטריצה כולה, <span class="num">D(k)/κ_L</span>:</span><span class="mat">${mat}</span></div>`;
 }
 
@@ -298,6 +335,30 @@ function drawMotion(){
     const p=r.map((v,i)=>v+amp*q.e[i]*c), s=rot(p);
     P.push({sx:cx+s[0]*sc, sy:cy-s[2]*sc, d:s[1]});
   }
+  // planes perpendicular to k, each displaced as one body (only along a symmetry axis)
+  const pinf=S.planes?planeInfo(k):null, HL=[];
+  if(pinf){
+    const {u,kn,d}=pinf, hb=S.s==="SC"?1.5:1, b1=unit(cross(u,Math.abs(u[0])<0.9?[1,0,0]:[0,1,0])), b2=cross(u,b1);
+    const cs=[]; for(const x of [-hb,hb]) for(const y of [-hb,hb]) for(const z of [-hb,hb]) cs.push([x,y,z]);
+    const ed=[]; for(let i=0;i<8;i++) for(let j=i+1;j<8;j++) if(cs[i].reduce((a,v,n)=>a+(v!==cs[j][n]?1:0),0)===1) ed.push([cs[i],cs[j]]);
+    // plane positions straight from the atoms (in SC the planes sit at half-integer multiples of d)
+    const pos=[]; for(const r of ST){ const v=dot(r,u); if(!pos.some(x=>Math.abs(x-v)<1e-6)) pos.push(v); } pos.sort((x,y)=>x-y);
+    const colP=css("--teal");
+    for(const s0 of pos){
+      let pts=[];
+      for(const [A,Bq] of ed){ const ua=dot(A,u), ub=dot(Bq,u); if(Math.abs(ub-ua)<1e-12) continue; const t=(s0-ua)/(ub-ua); if(t<-1e-9||t>1+1e-9) continue; pts.push(A.map((v,i)=>v+t*(Bq[i]-v))); }
+      pts=pts.filter((p,i)=>pts.findIndex(q2=>Math.hypot(...sub(p,q2))<1e-7)===i); if(pts.length<3) continue;
+      const cen=[0,1,2].map(i=>pts.reduce((a,p)=>a+p[i],0)/pts.length), ang=p=>Math.atan2(dot(sub(p,cen),b2),dot(sub(p,cen),b1));
+      pts.sort((a,b)=>ang(a)-ang(b));
+      const c=Math.cos(kn*s0-ph), dsp=q.e.map(v=>amp*v*c);
+      ctx.beginPath(); pts.forEach((p,i)=>{ const r2=rot(p.map((v,j)=>v+dsp[j])), X=cx+r2[0]*sc, Y=cy-r2[2]*sc; if(i) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); }); ctx.closePath();
+      ctx.globalAlpha=0.09; ctx.fillStyle=colP; ctx.fill(); ctx.globalAlpha=0.5; ctx.strokeStyle=colP; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
+    }
+    // the atom nearest the centre and its bonds to the next plane
+    let i0=0; ST.forEach((r,i)=>{ if(Math.hypot(...r)<Math.hypot(...ST[i0])) i0=i; });
+    for(const [i,j,R] of bonds(ST)){ if(i!==i0&&j!==i0) continue; const Rv=i===i0?R:R.map(v=>-v), o=i===i0?j:i; if(Math.round(dot(Rv,u)/d)===1) HL.push(o); }
+    HL.unshift(i0);
+  }
   // nearest-neighbour bonds: width = how much this mode deforms the bond, colour = stretch (blue) or shear (amber)
   const B=bonds(ST), cS=css("--blue"), cH=css("--amber"), dlo=Math.min(...P.map(p=>p.d)), dhi=Math.max(...P.map(p=>p.d));
   const BB=B.map(([i,j,R])=>{ const n=Math.hypot(...R), f=((R[0]*q.e[0]+R[1]*q.e[1]+R[2]*q.e[2])/n)**2, w=Math.sin((k[0]*R[0]+k[1]*R[1]+k[2]*R[2])/2)**2; return {i,j,f,w,d:(P[i].d+P[j].d)/2}; }).sort((a,b)=>b.d-a.d);
@@ -305,6 +366,11 @@ function drawMotion(){
     ctx.strokeStyle=mix(cH,cS,b.f); ctx.globalAlpha=(0.22+0.7*b.w)*(1-0.4*t); ctx.lineWidth=0.8+3.6*b.w;
     ctx.beginPath(); ctx.moveTo(P[b.i].sx,P[b.i].sy); ctx.lineTo(P[b.j].sx,P[b.j].sy); ctx.stroke(); }
   ctx.globalAlpha=1;
+  let H0=null;
+  if(HL.length){ const a=P[HL[0]]; H0={sx:a.sx,sy:a.sy};
+    ctx.strokeStyle=css("--rose"); ctx.globalAlpha=0.55; ctx.lineWidth=5; ctx.lineCap="round";
+    for(const o of HL.slice(1)){ ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(P[o].sx,P[o].sy); ctx.stroke(); }
+    ctx.globalAlpha=1; ctx.lineCap="butt"; }
   // wireframe of the bounding cube (static) as a depth cue
   const hc=S.s==="SC"?1.5:1, C=[];
   for(const x of [-hc,hc]) for(const y of [-hc,hc]) for(const z of [-hc,hc]) C.push([x,y,z]);
@@ -317,6 +383,7 @@ function drawMotion(){
     ctx.fillStyle=mix(css("--teal"),css("--muted"),t); ctx.globalAlpha=1-0.45*t;
     ctx.beginPath(); ctx.arc(p.sx,p.sy,(S.s==="SC"?7.5:7)*(1.25-0.5*t),0,TAU); ctx.fill(); }
   ctx.globalAlpha=1;
+  if(H0){ ctx.strokeStyle=css("--rose"); ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(H0.sx,H0.sy,12,0,TAU); ctx.stroke(); }
   // arrows: k direction and polarisation, drawn in the corner
   const ox=w-70, oy=h-70, Lr=48;
   const arr=(v,col,lab)=>{ const n=Math.hypot(...v); if(n<1e-9) return; const s=rot(v.map(x=>x/n)); const ex=ox+s[0]*Lr, ey=oy-s[2]*Lr;
@@ -325,7 +392,7 @@ function drawMotion(){
     label(ctx,lab,ex+12*Math.cos(an),ey+12*Math.sin(an),col,13); };
   // axes
   [[1,0,0,"x"],[0,1,0,"y"],[0,0,1,"z"]].forEach(([a,b,c,l])=>{ const s=rot([a,b,c]); ctx.strokeStyle=css("--line"); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+s[0]*30,oy-s[2]*30); ctx.stroke(); label(ctx,l,ox+s[0]*36,oy-s[2]*36,css("--muted"),11); });
-  arr(k,css("--amber"),"k"); arr(q.e,css("--blue"),"e");
+  arr(k,css("--amber"),"k"); arr(q.e,css("--blue"),"ε");
   const kn=Math.hypot(...k);
   let s=`<h3>מה רואים</h3>`;
   if(kn<1e-9) s+=`<p>במרכז אזור ברילואן כל האטומים זזים יחד: הזזה של הגביש כולו, בתדירות אפס.</p>`;
@@ -344,6 +411,7 @@ function pressed(id,attr,val){ document.querySelectorAll(`#${id} button`).forEac
 function drawStatic(){ pressed("sseg","s",S.s); $("kto").textContent=S.kt.toFixed(2); drawBands(); info(); dkInfo(); drawMotion(); }
 document.querySelectorAll("#sseg button").forEach(b=>b.addEventListener("click",()=>{ S.s=b.dataset.s; const R=routeData(); S.sel={x:Math.min(S.sel.x,R.total), br:S.sel.br}; drawStatic(); }));
 $("kt").addEventListener("input",e=>{ S.kt=+e.target.value; drawStatic(); });
+$("pl").addEventListener("click",()=>{ S.planes=!S.planes; $("pl").setAttribute("aria-pressed",S.planes?"true":"false"); drawStatic(); });
 $("play").addEventListener("click",()=>{ S.playing=!S.playing; $("play").textContent=S.playing?"עצור":"הפעל"; if(S.playing) requestAnimationFrame(loop); });
 let last=null;
 function loop(ts){ if(!S.playing){ last=null; return; } if(last!==null) S.t+=Math.min(0.05,(ts-last)/1000)*1.4; last=ts; drawMotion(); requestAnimationFrame(loop); }
@@ -361,7 +429,7 @@ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawStatic);
 
 $("kt").value=S.kt;
 drawStatic(); fitFrame(); requestAnimationFrame(loop);
-window.__ph = { S, dyn, eig3, modes, kAt, routeData, drawStatic, axisOrder, groups, bonds, sites };
+window.__ph = { S, dyn, eig3, modes, kAt, routeData, drawStatic, axisOrder, groups, bonds, sites, planeInfo, planeGroups };
 })();
 </script>
 </body>
