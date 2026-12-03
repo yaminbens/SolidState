@@ -42,6 +42,21 @@ input[type=range]{width:100%;accent-color:var(--blue);direction:ltr}
 output{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:left}
 .ctlrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-top:12px}
 @media (max-width:760px){.ctlrow{grid-template-columns:minmax(0,1fr)}}
+/* Wide window (the page opened on its own): the two graphs side by side, the dynamical matrix below.
+   Embedded in the site (about 650px wide) the cards stay stacked. */
+.duo{display:flex;flex-direction:column;gap:18px}
+@media (min-width:1100px){
+  .wrap{max-width:1680px;gap:14px}
+  .lede{max-width:none}
+  .duo{gap:14px}
+  .card{padding:14px}
+  .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+  .duo>.card{display:flex;flex-direction:column}
+  .duo>.card>.ctlrow{margin-top:auto;padding-top:12px}
+  #dkinfo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4px 24px;align-items:start}
+  #dkinfo>.tbl{grid-row:1 / span 2;margin:0}
+  #dkinfo>p{margin-top:0}
+}
 button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:5px 14px;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;align-items:center}
 .grad{display:inline-block;width:90px;height:10px;border-radius:5px;vertical-align:-1px;background:linear-gradient(90deg,var(--amber),var(--blue))}
@@ -60,6 +75,7 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
     <p class="lede">גביש קובי של אטומים זהים עם קפיצים מרכזיים בין שכנים קרובים ביותר: קשיחות <span class="num">κ_L</span> לאורך הקשר ו-<span class="num">κ_T</span> בניצב לו. בוחרים נקודה על הענפים ורואים את תנועת האטומים באופן התנודה המתאים, אילו קשרים נמתחים ואילו נגזרים, ואיך כל קבוצת קשרים תורמת למטריצה הדינמית. אין צורך להריץ דבר.</p>
   </header>
 
+  <div class="duo">
   <section class="card">
     <h2>הענפים לאורך מסלול בין נקודות סימטריה</h2>
     <p class="sub">הצבע הוא החלק האורכי של הקיטוב, <span class="num">|k̂·e|²</span>. לחצו או גררו על הגרף כדי לבחור וקטור גל וענף. היחידות: <span class="num">a = m = κ_L = 1</span>, כאשר a הוא צלע הקובייה.</p>
@@ -80,13 +96,14 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
   <section class="card">
     <h2>תנועת האטומים</h2>
     <p class="sub">גררו כדי לסובב. החץ הכתום הוא כיוון וקטור הגל, והחץ הכחול הוא כיוון הקיטוב (התזוזה מוגדלת). האטומים בצבע כהה יותר קרובים יותר אליכם. הקווים הם הקשרים לשכנים הקרובים: העובי שלהם הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותם, והצבע הוא <span class="num">(R̂·e)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שנגזר.</p>
-    <canvas id="cm" width="680" height="440" aria-label="תנועת האטומים"></canvas>
+    <canvas id="cm" width="680" height="440" data-rwide="0.56" aria-label="תנועת האטומים"></canvas>
     <div class="legend"><span>נמתח (κ_L)</span><span class="grad"></span><span>נגזר (κ_T)</span></div>
     <div class="ctlrow">
       <div class="ctl"><div><button class="act" id="play" type="button">עצור</button></div></div>
       <div class="ctl"><div class="box" id="minfo"></div></div>
     </div>
   </section>
+  </div>
 
   <section class="card">
     <h2>המטריצה הדינמית כסכום על הקשרים</h2>
@@ -113,8 +130,11 @@ try{ if(window.parent!==window) new MutationObserver(()=>{applyTheme(); drawStat
 if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{applyTheme(); drawStatic();});
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setupCanvas(c){
-  const dpr=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth||c.width, ratio=c.dataset.r?+c.dataset.r:c.height/c.width;
-  c.dataset.r=ratio;
+  const dpr=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth||c.width;
+  if(!c.dataset.r0) c.dataset.r0=c.height/c.width;          // aspect ratio from the width/height attributes
+  const wide=window.matchMedia&&window.matchMedia("(min-width:1100px)").matches;
+  // side-by-side layout: both graphs the same height, at most 30% of the window height
+  const ratio=wide?Math.min(c.dataset.rwide?+c.dataset.rwide:+c.dataset.r0,0.30*window.innerHeight/w):+c.dataset.r0;
   const W=Math.round(w*dpr), H=Math.round(w*ratio*dpr);
   if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
   const ctx=c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h:w*ratio};
