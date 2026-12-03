@@ -69,6 +69,8 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
 .tbl tr.zero td{color:var(--muted)}
 .mat{display:inline-grid;grid-template-columns:repeat(3,auto);gap:2px 16px;font-family:var(--f-num);direction:ltr;font-size:13px;padding:4px 10px;border-left:2px solid var(--muted);border-right:2px solid var(--muted);border-radius:4px;vertical-align:middle}
 .matrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.cmwrap{position:relative}
+.cmwrap>#play{position:absolute;top:10px;left:10px;opacity:.92}
 </style>
 </head>
 <body>
@@ -99,12 +101,8 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
   <section class="card">
     <h2>תנועת האטומים</h2>
     <p class="sub">גררו כדי לסובב. החץ הכתום הוא כיוון וקטור הגל, והחץ הכחול הוא כיוון הקיטוב (התזוזה מוגדלת). האטומים בצבע כהה יותר קרובים יותר אליכם. הקווים הם הקשרים לשכנים הקרובים: העובי שלהם הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותם, והצבע הוא <span class="num">(R̂·e)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שנגזר.</p>
-    <canvas id="cm" width="680" height="440" data-rwide="0.62" data-hwide="0.42" aria-label="תנועת האטומים"></canvas>
+    <div class="cmwrap"><canvas id="cm" width="680" height="440" data-rwide="0.62" data-hwide="0.52" aria-label="תנועת האטומים"></canvas><button class="act" id="play" type="button">עצור</button></div>
     <div class="legend"><span>נמתח (κ_L)</span><span class="grad"></span><span>נגזר (κ_T)</span></div>
-    <div class="ctlrow">
-      <div class="ctl"><div><button class="act" id="play" type="button">עצור</button></div></div>
-      <div class="ctl"><div class="box" id="minfo"></div></div>
-    </div>
   </section>
   </div>
 
@@ -293,7 +291,7 @@ function rot(p){ const cy=Math.cos(S.yaw), sy=Math.sin(S.yaw), cp=Math.cos(S.pit
   return [x, cp*y-sp*z, sp*y+cp*z]; }   // returns screen-x, depth, screen-y(up)
 function drawMotion(){
   const {ctx,w,h}=setupCanvas($("cm")); ctx.clearRect(0,0,w,h);
-  const k=kAt(S.sel.x), q=modes(k)[S.sel.br], sc=Math.min(w,h)/(S.s==="SC"?6.2:4.6), cx=w*0.46, cy=h*0.52;
+  const k=kAt(S.sel.x), q=modes(k)[S.sel.br], sc=Math.min(w,h)/(S.s==="SC"?5.6:4.0), cx=w*0.46, cy=h*0.52;
   const amp=0.22, ph=q.w*S.t, P=[], ST=sites();
   for(const r of ST){
     const c=Math.cos(k[0]*r[0]+k[1]*r[1]+k[2]*r[2]-ph);
@@ -334,7 +332,7 @@ function drawMotion(){
   else if(q.L>0.98) s+=`<p>גל אורכי: האטומים זזים לאורך כיוון ההתקדמות, ונוצרים אזורי דחיסה ומתיחה.</p>`;
   else if(q.L<0.02) s+=`<p>גל רוחבי: האטומים זזים בניצב לכיוון ההתקדמות, ומישורי אטומים מחליקים זה על זה.</p>`;
   else s+=`<p>הקיטוב מעורב: לאורך כיוון זה אין סימטריה שמפרידה בין גל אורכי לגל רוחבי.</p>`;
-  $("minfo").innerHTML=s;
+  const mi=$("minfo"); if(mi) mi.innerHTML=s;   // the box was removed from the page; kept harmless
 }
 let rdrag=null;
 $("cm").addEventListener("pointerdown",e=>{ rdrag={x:e.clientX,y:e.clientY,yaw:S.yaw,pitch:S.pitch}; $("cm").setPointerCapture(e.pointerId); });
