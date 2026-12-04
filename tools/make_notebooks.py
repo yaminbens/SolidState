@@ -16,7 +16,9 @@ F = '\n\n</div>'
 
 REPO = "yaminbens/SolidState"
 
-def header(week, title, kicker):
+GUIDE = "> 🧭 **איך עובדים עם המחברת?** ראשית, לפני כל גרף, נסו לנחש מה תראו. שנית, הריצו את הקוד (*Run all*, או תא אחר תא), באתר או ב-Colab; כל המחברת רצה בתוך דקה (`numpy`, `scipy`, `matplotlib`). לבסוף, ענו לעצמכם על שאלות הדיון שבסוף. אין צורך לכתוב קוד: הסעיף החישובי בתרגיל הבית נשען על ההדגמה הזו."
+
+def header(week, title, kicker, guide=GUIDE):
     """First cell: title (becomes the page title), kicker line, Colab badge and download link."""
     nm = f"week{week:02d}.ipynb"
     return f"""
@@ -26,7 +28,7 @@ def header(week, title, kicker):
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/{REPO}/blob/main/{nm}) &nbsp;&nbsp; [⬇ הורדת המחברת](https://github.com/{REPO}/raw/main/{nm})
 
-> 🧭 **איך עובדים עם המחברת?** ראשית, לפני כל גרף, נסו לנחש מה תראו. שנית, הריצו את הקוד (*Run all*, או תא אחר תא), באתר או ב-Colab; כל המחברת רצה בתוך דקה (`numpy`, `scipy`, `matplotlib`). לבסוף, ענו לעצמכם על שאלות הדיון שבסוף. אין צורך לכתוב קוד: הסעיף החישובי בתרגיל הבית נשען על ההדגמה הזו.
+{guide}
 """
 
 def nb_from(cells):
@@ -1055,16 +1057,16 @@ plt.show()
 
 # ------------------------------------------------------------------ week 8
 w8 = [
-("md", header(8, "שבוע 8 · פונונים בגביש תלת-ממדי", "הדגמה לתרגול 8 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
+("md", header(8, "שבוע 8 · פונונים בגביש תלת-ממדי", "הדגמה לתרגול 8 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב",
+       guide="> 🧭 **איך עובדים עם המחברת?** הריצו את הקוד (*Run all*, או תא אחר תא), באתר או ב-Colab; כל המחברת רצה בתוך דקה (`numpy`, `matplotlib`). הסעיף החישובי בתרגיל הבית נשען על המחברת הזו ועל הדף האינטראקטיבי של השבוע.") + r"""
 ## תיאור ההדגמה
 גביש קובי (SC או FCC) של אטומים זהים במסה $m$, עם קפיצים מרכזיים בין שכנים קרובים ביותר בלבד. לקפיץ שני קבועים: $\kappa_L$ למתיחה לאורך הקשר ו-$\kappa_T$ להזזה בניצב לו. כמו בתרגול, לכל וקטור גל $\mathbf k$ המטריצה הדינמית היא
 $$D(\mathbf k)=\sum_{\mathbf R}2\sin^2\!\left(\tfrac12\mathbf k\cdot\mathbf R\right)\left[\kappa_T\,\mathbb{I}+(\kappa_L-\kappa_T)\,\hat{\mathbf R}\hat{\mathbf R}^{T}\right],$$
 כאשר הסכום הוא על השכנים הקרובים ביותר. הערכים העצמיים של $D(\mathbf k)/m$ הם $\omega_s^2(\mathbf k)$, והווקטורים העצמיים הם וקטורי הקיטוב. המחברת:
 1. מציירת את שלושת הענפים לאורך מסלול בין נקודות סימטריה, צבועים לפי הקיטוב;
-2. מגרילה מאות אלפי וקטורי גל באזור ברילואן ובונה מהם את צפיפות המצבים;
-3. מחשבת מהתדירויות את קיבול החום.
+2. מגרילה מאות אלפי וקטורי גל באזור ברילואן ובונה מהם את צפיפות המצבים.
 
-**יחידות:** $a=m=\kappa_L=1$ ($a$ צלע הקובייה), ולכן תדירויות ביחידות של $\sqrt{\kappa_L/m}$. בחלק 3 גם $\hbar=k_B=1$.
+**יחידות:** $a=m=\kappa_L=1$ ($a$ צלע הקובייה), ולכן תדירויות ביחידות של $\sqrt{\kappa_L/m}$.
 
 לצד המחברת יש גם [דף אינטראקטיבי](https://yaminbens.github.io/SolidState/week08-phonons) שמראה את תנועת האטומים בכל אופן תנודה.
 """),
@@ -1121,8 +1123,6 @@ print("D(k=0) =\\n", dyn_matrix(np.zeros(3))[0])
 ("md", r"""
 ### 2. הענפים לאורך מסלול בין נקודות סימטריה
 הצבע של כל נקודה הוא החלק האורכי של הקיטוב, $|\hat{\mathbf k}\cdot\boldsymbol\varepsilon|^2$: כחול לגמרי לגל אורכי, כתום לגמרי לגל רוחבי.
-
-> 🔮 **נחשו:** לאורך איזה קטע של המסלול שני הענפים הרוחביים יתלכדו לקו אחד?
 """),
 ("code", """
 def route_k(names, n=150):
@@ -1152,60 +1152,23 @@ plt.colorbar(sc, label="longitudinal fraction")
 plt.show()
 """),
 ("md", r"""
-### 3. צפיפות המצבים וקיבול החום
-מגרילים וקטורי גל באופן אחיד בתא פרימיטיבי של הסריג ההופכי (שקול לאזור ברילואן, כי התדירויות מחזוריות), ומלכסנים את $D(\mathbf k)$ בכל אחד. ההיסטוגרמה של כל התדירויות היא צפיפות המצבים, מנורמלת לשלושה אופנים לאטום. מאותן תדירויות מחשבים את קיבול החום לאטום, $c=\langle\sum_s c(\hbar\omega_s/k_BT)\rangle$ עם $c(x)=x^2e^x/(e^x-1)^2$, ומציירים אותו בסקלה לוגריתמית.
-
-> 🔮 **נחשו:** איך צפיפות המצבים מתנהגת בתדירויות נמוכות, ומה צריך להיות השיפוע של $c(T)$ בסקלה לוגריתמית בטמפרטורות נמוכות?
+### 3. צפיפות המצבים
+מגרילים וקטורי גל באופן אחיד בתא פרימיטיבי של הסריג ההופכי (שקול לאזור ברילואן, כי התדירויות מחזוריות), ומלכסנים את $D(\mathbf k)$ בכל אחד. ההיסטוגרמה של כל התדירויות היא צפיפות המצבים, מנורמלת לשלושה אופנים לאטום.
 """),
 ("code", """
 rng = np.random.default_rng(0)
 K = rng.random((n_samples, 3)) @ B                           # uniform in a primitive cell of the reciprocal lattice
 w = np.sqrt(np.clip(np.linalg.eigvalsh(dyn_matrix(K)), 0, None)).ravel()
 
-def c_mode(x):
-    # heat capacity of one harmonic oscillator, in units of k_B
-    x = np.asarray(x, float)
-    out = np.ones_like(x)
-    ok = x > 1e-8
-    e = np.exp(-np.minimum(x[ok], 700))
-    out[ok] = x[ok] ** 2 * e / (1 - e) ** 2
-    return out
-
-Ts = np.logspace(-1.7, 0.6, 50)
-c = np.array([3 * c_mode(w / T).mean() for T in Ts])        # 3 modes per atom
-
-fig, axs = plt.subplots(1, 2, figsize=(10, 3.6))
 h, edges = np.histogram(w, bins=240, density=True)
-axs[0].plot(0.5 * (edges[1:] + edges[:-1]), 3 * h)
-axs[0].set_xlabel("omega"); axs[0].set_ylabel("g(omega) per atom"); axs[0].set_title("density of states")
-axs[1].loglog(Ts, c, label="all modes")
-axs[1].axhline(3, color="0.6", lw=0.8, ls=":")
-axs[1].set_xlabel("k_B T"); axs[1].set_ylabel("c per atom / k_B"); axs[1].set_title("heat capacity")
+plt.figure(figsize=(6.5, 3.6))
+plt.plot(0.5 * (edges[1:] + edges[:-1]), 3 * h)              # normalized to 3 modes per atom
+plt.xlabel("omega"); plt.ylabel("g(omega) per atom")
+plt.title(f"density of states: {structure},  kT/kL = {kT_over_kL}")
 plt.tight_layout(); plt.show()
-
-slope = np.polyfit(np.log(Ts[:8]), np.log(c[:8]), 1)[0]
-print(f"low-temperature slope of log c vs log T: {slope:.2f}")
 """),
 ("md", r"""
-### 💬 שאלות לדיון
-1. למה בכל סריג ברווה מתקבלים בדיוק שלושה ענפים, ולמה שלושתם מתאפסים ב-$\mathbf k=0$?
-2. לאורך אילו כיוונים שני הענפים הרוחביים מתלכדים, ומה מיוחד בכיוונים האלה?
-3. מאיפה מגיעים השיאים והשבירות בצפיפות המצבים?
-4. מה צריך להיות השיפוע של $c(T)$ בטמפרטורות נמוכות בגביש תלת-ממדי, ומה קובע אותו?
-
-<details>
-<summary>🗝️ הכוונה לתשובות (לחצו לפתיחה)</summary>
-
-1. תרגול 8, סעיף 1 (ספירת הענפים וכלל הסכום), ותרגול 7, סעיף 1.
-2. תרגול 8, סעיף 4 (ניוון של הענפים הרוחביים לאורך ציר סימטריה).
-3. תרגול 7, סעיף 2 (צפיפות המצבים פרופורציונית ל-$1/|v_g|$), ותרגול 1, סעיף 3.
-4. תרגול 3 (קיבול החום כספירה של אופנים פעילים) ותרגול 1 (צפיפות מצבים בממד $d$).
-
-אם אינכם יודעים לענות על אחת השאלות, חזרו לסעיף המתאים בתרגול.
-
-</details>
-
-> ✅ **סיימתם?** תשובות לשאלות הדיון אינן להגשה. הסעיף החישובי בתרגיל הבית נשען על המחברת הזו. בהצלחה!
+> ✅ **סיימתם?** הסעיף החישובי בתרגיל הבית נשען על המחברת הזו ועל הדף האינטראקטיבי של השבוע. בהצלחה!
 """),
 ]
 
