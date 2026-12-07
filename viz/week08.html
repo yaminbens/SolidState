@@ -83,7 +83,7 @@ button.act.alt[aria-pressed=true]{background:var(--blue);color:#fff}
 <div class="wrap">
   <header>
     <h1>פונונים בתלת-ממד: ענפים, קיטוב וסימטריה</h1>
-    <p class="lede">גביש קובי של אטומים זהים עם קפיצים מרכזיים בין שכנים קרובים ביותר: קשיחות <span class="num">κ_L</span> לאורך הקשר ו-<span class="num">κ_T</span> בניצב לו. בוחרים נקודה על הענפים ורואים את תנועת האטומים באופן התנודה המתאים, אילו קשרים נמתחים ואילו נגזרים, ואיך כל קבוצת קשרים תורמת למטריצה הדינמית. אין צורך להריץ דבר.</p>
+    <p class="lede">גביש קובי של אטומים זהים עם קפיצים מרכזיים בין שכנים קרובים ביותר: קשיחות <span class="num">κ_L</span> לאורך הקשר ו-<span class="num">κ_T</span> בניצב לו. בוחרים נקודה על הענפים ורואים את תנועת האטומים באופן התנודה המתאים, אילו קשרים נמתחים ואילו זזים רוחבית, ואיך כל קבוצת קשרים תורמת למטריצה הדינמית. אין צורך להריץ דבר.</p>
   </header>
 
   <div class="duo">
@@ -106,15 +106,15 @@ button.act.alt[aria-pressed=true]{background:var(--blue);color:#fff}
 
   <section class="card">
     <h2>תנועת האטומים</h2>
-    <p class="sub">גררו כדי לסובב. החץ הכתום הוא וקטור הגל והכחול הוא הקיטוב (התזוזה מוגדלת), ואטום כהה קרוב יותר אליכם. העובי של קשר הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותו, והצבע הוא <span class="num">(R̂·ε)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שנגזר. הכפתור "מישורים" מצייר, לאורך ציר סימטריה, את המישורים הניצבים ל-k, שכל אחד מהם זז כגוף אחד, ומדגיש את הקשרים של אטום אחד אל המישור הבא.</p>
+    <p class="sub">גררו כדי לסובב. החץ הכתום הוא וקטור הגל והכחול הוא הקיטוב (התזוזה מוגדלת), ואטום כהה קרוב יותר אליכם. העובי של קשר הוא <span class="num">sin²(k·R/2)</span>, כמה האופן מעוות אותו, והצבע הוא <span class="num">(R̂·ε)²</span>, מכחול לקשר שנמתח ועד כתום לקשר שזז רוחבית. הכפתור "מישורים" מצייר, לאורך ציר סימטריה, את המישורים הניצבים ל-k, שכל אחד מהם זז כגוף אחד, ומדגיש את הקשרים של אטום אחד אל המישור הבא.</p>
     <div class="cmwrap"><canvas id="cm" width="680" height="440" data-rwide="0.62" data-hwide="0.48" aria-label="תנועת האטומים"></canvas><div class="ovl"><button class="act" id="play" type="button">עצור</button><button class="act alt" id="pl" type="button" aria-pressed="false">מישורים</button></div></div>
-    <div class="legend"><span>נמתח (κ_L)</span><span class="grad"></span><span>נגזר (κ_T)</span></div>
+    <div class="legend"><span>נמתח (κ_L)</span><span class="grad"></span><span>זז רוחבית (κ_T)</span></div>
   </section>
   </div>
 
   <section class="card">
     <h2>המטריצה הדינמית כסכום על הקשרים</h2>
-    <p class="sub">כל קשר <span class="num">R</span> תורם ל-<span class="num">D(k)</span> את המטריצה <span class="num">2sin²(k·R/2)·[κ_T·I + (κ_L−κ_T)·R̂R̂ᵀ]</span>. לאורך ציר סימטריה הטבלה מקבצת את הקשרים לפי המישור <span class="num">n</span> שאליו הם מגיעים ונותנת לכל מישור את הקפיץ <span class="num">K_n</span> של הקיטוב שנבחר; בכיוון אחר היא מקבצת אותם לפי הפאזה <span class="num">k·R</span>. התרומה ל-<span class="num">ω²</span> מתחלקת למתיחה, דרך <span class="num">κ_L</span>, ולגזירה, דרך <span class="num">κ_T</span>.</p>
+    <p class="sub">כל קשר <span class="num">R</span> תורם ל-<span class="num">D(k)</span> את המטריצה <span class="num">2sin²(k·R/2)·[κ_T·I + (κ_L−κ_T)·R̂R̂ᵀ]</span>. לאורך ציר סימטריה הטבלה מקבצת את הקשרים לפי המישור <span class="num">n</span> שאליו הם מגיעים ונותנת לכל מישור את הקפיץ <span class="num">K_n</span> של הקיטוב שנבחר; בכיוון אחר היא מקבצת אותם לפי הפאזה <span class="num">k·R</span>. התרומה ל-<span class="num">ω²</span> מתחלקת למתיחה, דרך <span class="num">κ_L</span>, ולתזוזה רוחבית, דרך <span class="num">κ_T</span>.</p>
     <div class="box" id="dkinfo"></div>
   </section>
 </div>
@@ -298,13 +298,13 @@ function dkInfo(){
     const L=planeGroups(k,q,pinf), tp=L.reduce((s,g)=>s+g.str+g.shr,0);
     const pr=L.map(g=>`<tr class="${g.n===0?"zero":""}"><td><span class="num">${g.n}</span></td><td><span class="num">${g.nb}</span></td><td><span class="num">${fmt(g.w)}</span></td><td><span class="num">${fmt(g.str)}</span></td><td><span class="num">${fmt(g.shr)}</span></td><td><span class="num">${g.n===0?"–":fmt(g.K)}</span></td></tr>`).join("");
     const terms=L.filter(g=>g.n>0).map(g=>`4·${fmt(g.K)}·${fmt(g.w/2)}`).join(" + ");
-    body=`<table class="tbl"><thead><tr><th>מישור n</th><th>קשרים</th><th>2sin²(nkd/2)</th><th>במתיחה</th><th>בגזירה</th><th>קפיץ K_n</th></tr></thead><tbody>${pr}</tbody></table>
+    body=`<table class="tbl"><thead><tr><th>מישור n</th><th>קשרים</th><th>2sin²(nkd/2)</th><th>במתיחה</th><th>בתזוזה רוחבית</th><th>קפיץ K_n</th></tr></thead><tbody>${pr}</tbody></table>
     <div><p>שרשרת של מישורים במרווח <span class="num">d = ${fmt(pinf.d)}a</span>, והנוסחה של סעיף 4 בתרגול:</p>
     <p class="eqline"><span class="num">mω² = Σ 4K_n sin²(nkd/2) = ${terms} = ${fmt(tp)}</span></p>
     <p>וזה בדיוק <span class="num">ω²</span> של האופן שנבחר.</p></div>`;
   } else {
     const note=Math.hypot(...k)<1e-9?"במרכז האזור כל התרומות מתאפסות.":"לאורך k אין ציר סיבוב של הגביש, ולכן הקיטובים אינם נקבעים מסימטריה ואין קפיץ אחד לכל מישור; כאן הקשרים מקובצים לפי הפאזה.";
-    body=`<table class="tbl"><thead><tr><th>|k·R|</th><th>קשרים</th><th>2sin²(k·R/2)</th><th>במתיחה</th><th>בגזירה</th></tr></thead><tbody>${rows}</tbody></table>
+    body=`<table class="tbl"><thead><tr><th>|k·R|</th><th>קשרים</th><th>2sin²(k·R/2)</th><th>במתיחה</th><th>בתזוזה רוחבית</th></tr></thead><tbody>${rows}</tbody></table>
     <p>סכום התרומות: <span class="num">${fmt(tot)}</span>, וזה <span class="num">ω² = ${fmt(q.w*q.w)}</span> של האופן שנבחר (ביחידות <span class="num">κ_L/m</span>). ${note}</p>`;
   }
   $("dkinfo").innerHTML=`${body}
