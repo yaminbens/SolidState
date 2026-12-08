@@ -1174,182 +1174,146 @@ plt.tight_layout(); plt.show()
 
 # ------------------------------------------------------------------ week 9
 w9 = [
-("md", header(9, "שבוע 9 · פסים בפוטנציאל מחזורי: מטריצת המעבר", "הדגמה לתרגול 9 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
+("md", header(9, "שבוע 9 · אוסילציות בלוך של חבילת גלים", "הדגמה לתרגול 9 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב",
+       guide="> 🧭 **איך עובדים עם המחברת?** לפני כל גרף נסו לנחש מה תראו. אחר כך הריצו את הקוד (*Run all*, או תא אחר תא), באתר או ב-Colab; כל המחברת רצה בתוך דקה (`numpy`, `matplotlib`). לבסוף ענו לעצמכם על שאלות הדיון. אין צורך לכתוב קוד: הסעיף החישובי בתרגיל הבית נשען על המחברת הזו.") + r"""
 ## תיאור ההדגמה
-אלקטרון בשרשרת חד-ממדית של בארות פוטנציאל: בכל תא יחידה באר ברוחב $w$ (פוטנציאל 0) ומחסום ברוחב $b$ ובגובה $v_0$, כך שקבוע הסריג הוא $a=w+b$. כמו בתרגול, לכל אנרגיה $\varepsilon$ מחשבים את מטריצת המעבר $M(\varepsilon)$, שמעבירה את $(\psi,\psi')$ מתחילת תא לתחילת התא הבא, ומשפט בלוך נותן
-$$\cos ka=\tfrac12\,\mathrm{Tr}\,M(\varepsilon).$$
-אנרגיות שבהן $|\tfrac12\mathrm{Tr}\,M|\le1$ שייכות לפסים, והשאר הן פערים. המחברת:
-1. בונה את $M(\varepsilon)$ ובודקת ש-$\det M=1$;
-2. מציירת את $\tfrac12\mathrm{Tr}\,M(\varepsilon)$ ומוצאת את הפסים;
-3. מציירת את יחס הנפיצה $\varepsilon(k)$ לעומת אלקטרון חופשי;
-4. מחשבת את הרוחב של הפס הנמוך ביותר כתלות בעובי המחסום.
+שרשרת קשירה הדוקה של $N$ אתרים, עם רמה אחת בכל אתר ואיבר מעבר $t$ בין שכנים קרובים, כמו בתרגול 9. שדה חשמלי אחיד $E$ מוסיף לאלקטרון, שמטענו $-e$, אנרגיה פוטנציאלית $eEx$, ולכן לאתר $n$ מתווספת האנרגיה $Fn$, עם $F=eEa$. ההמילטוניאן הוא מטריצה בגודל $N\times N$:
+$$H_{nn}=Fn,\qquad H_{n,n\pm1}=-t .$$
+המחברת פותרת את משוואת שרדינגר התלויה בזמן במדויק, בלי הקירוב של משוואה (5) בתרגול: היא מלכסנת את $H$ פעם אחת, $H\phi_j=E_j\phi_j$, ומקדמת חבילת גלים לפי
+$$\psi(t)=\sum_j c_j\,e^{-iE_jt/\hbar}\,\phi_j,\qquad c_j=\langle\phi_j|\psi(0)\rangle .$$
+בהתחלה החבילה גאוסיאנית, ברוחב של $\sigma$ אתרים סביב האתר $n=0$, עם וקטור גל מרכזי $k_0$. המחברת:
+1. בלי שדה, משווה חבילה עם $k_0=0$ לחבילה עם $k_0=\pi/2a$;
+2. עם שדה, מציירת את $|\psi_n(t)|^2$ ואת המקום הממוצע $\langle x\rangle(t)$, ומודדת את זמן המחזור ואת המשרעת;
+3. מציירת את רמות האנרגיה של $H$ עם השדה.
 
-**יחידות:** אורכים ב-nm ואנרגיות ב-eV, עם מסת אלקטרון חופשי: $\hbar^2/2m=0.0381\ \mathrm{eV\cdot nm^2}$.
-
-לצד המחברת יש גם [דף אינטראקטיבי](https://yaminbens.github.io/SolidState/week09-kp) עם מודל קרוניג-פני של פונקציות דלתא.
+**יחידות:** $a=\hbar=1$. האנרגיות ($t$, $F$) ביחידה שרירותית אחת, והזמנים ביחידות של $\hbar$ חלקי אותה יחידה. המקום נמדד במספר אתרים.
 """),
 ("code", """
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import brentq
-
-C = 0.0381          # hbar^2 / (2 m_e) in eV nm^2
 """),
 ("md", r"""
 ### ⚙️ פרמטרים
-- `v0` – גובה המחסום (eV).
-- `w` – רוחב הבאר (nm).
-- `b` – עובי המחסום (nm), בחלקים 1 עד 3.
-- `E_max` – האנרגיה הגבוהה ביותר בגרפים (eV).
-- `b_values` – עוביי המחסום שעבורם מחשבים בחלק 4 את רוחב הפס הנמוך ביותר.
+- `N` – מספר האתרים בשרשרת.
+- `t` – איבר המעבר בין שכנים קרובים.
+- `F` – השדה, $F=eEa$: הפרש האנרגיה הפוטנציאלית בין שני אתרים סמוכים (בחלקים 2 ו-3).
+- `sigma` – הרוחב של חבילת הגלים ההתחלתית, באתרים.
+- `t_max` – משך ההרצה בחלק 2.
 """),
 ("code", """
 # ---- Parameters ----
-v0 = 0.5                              # barrier height (eV)
-w = 1.0                               # well width (nm)
-b = 0.3                               # barrier thickness (nm), parts 1-3
-E_max = 1.5                           # highest energy shown (eV)
-b_values = np.linspace(0.2, 1.0, 9)   # barrier thicknesses for part 4 (nm)
-"""),
-("md", r"""
-### 1. מטריצת המעבר
-בתחום שבו הפוטנציאל קבוע $V$, הפתרון של משוואת שרדינגר באנרגיה $\varepsilon$ הוא צירוף של $\cos qx$ ו-$\sin qx$ עם $q^2=(\varepsilon-V)/(\hbar^2/2m)$, או של $\cosh$ ו-$\sinh$ כאשר $\varepsilon<V$. המטריצה של תחום אחד מעבירה את $(\psi,\psi')$ מקצה אחד שלו לקצה השני; המטריצה של תא שלם היא המכפלה של המטריצות של הבאר ושל המחסום.
-
-> 🔮 **נחשו:** מה צריכה להיות הדטרמיננטה של $M$ לכל אנרגיה, ולמה?
+N = 301          # number of sites
+t = 1.0          # nearest-neighbour hopping (energy unit)
+F = 0.1          # F = eEa, potential-energy step between neighbouring sites (parts 2-3)
+sigma = 10.0     # width of the initial wave packet (sites)
+t_max = 260.0    # duration of the run in part 2 (units of hbar / energy unit)
 """),
 ("code", """
-def region(E, V, L):
-    # transfer matrix of a region of length L with constant potential V: (psi, psi') -> (psi, psi')
-    q2 = (E - V) / C
-    if q2 > 0:
-        q = np.sqrt(q2)
-        return np.array([[np.cos(q * L), np.sin(q * L) / q], [-q * np.sin(q * L), np.cos(q * L)]])
-    if q2 < 0:
-        k = np.sqrt(-q2)
-        return np.array([[np.cosh(k * L), np.sinh(k * L) / k], [k * np.sinh(k * L), np.cosh(k * L)]])
-    return np.array([[1.0, L], [0.0, 1.0]])
+n = np.arange(N) - N // 2          # site index, 0 in the middle of the chain
 
-def cell(E, v0=v0, w=w, b=b):
-    # one unit cell: well (V = 0, width w) followed by a barrier (V = v0, width b)
-    return region(E, v0, b) @ region(E, 0.0, w)
+def hamiltonian(F, t=t):
+    # tight-binding chain in a uniform field: on-site energy F*n, hopping -t
+    return np.diag(F * n.astype(float)) - t * (np.eye(N, k=1) + np.eye(N, k=-1))
 
-def half_trace(E, v0=v0, w=w, b=b):
-    return 0.5 * np.trace(cell(E, v0, w, b))
+def evolve(H, psi0, times):
+    # exact evolution (hbar = 1): psi(t) = sum_j c_j exp(-i E_j t) phi_j
+    E, V = np.linalg.eigh(H)
+    c = V.conj().T @ psi0
+    return np.array([V @ (np.exp(-1j * E * tt) * c) for tt in times])
 
-a = w + b
-print(f"lattice constant a = {a:.3f} nm")
-for E in [0.05, 0.3, 0.9]:
-    print(f"E = {E:4.2f} eV:   det M = {np.linalg.det(cell(E)):.12f}   (1/2) Tr M = {half_trace(E):+.4f}")
+def packet(k0, s=sigma):
+    # Gaussian wave packet of width s sites around site 0, central wave vector k0 (units of 1/a)
+    psi = np.exp(-n**2 / (4 * s**2) + 1j * k0 * n)
+    return psi / np.linalg.norm(psi)
+
+def moments(psis):
+    # mean position <x> and width dx of |psi_n|^2 at each time
+    P = np.abs(psis)**2
+    x = P @ n
+    dx = np.sqrt(np.maximum(P @ n**2 - x**2, 0))
+    return x, dx
 """),
 ("md", r"""
-### 2. הפסים
-מציירים את $\tfrac12\mathrm{Tr}\,M(\varepsilon)$. התחומים שבהם הגרף בתוך הרצועה $[-1,1]$ הם הפסים (מסומנים בפס כחול בתחתית), ומודפסות הקצוות והרוחב של כל פס.
+### 1. חבילת גלים בלי שדה
+בחלק הזה החבילות צרות יותר, ברוחב של 4 אתרים, כדי שההתרחבות תיראה בבירור.
 
-> 🔮 **נחשו:** האם הפסים יהיו רחבים יותר באנרגיות נמוכות או גבוהות? למה?
+> 🔮 **נחשו:** חבילה עם $k_0=0$, בתחתית הפס, וחבילה עם $k_0=\pi/2a$, באמצע הפס. איזו מהן זזה? איזו מהן מתרחבת?
 """),
 ("code", """
-E = np.linspace(1e-5, E_max, 30000)
-f = np.array([half_trace(e) for e in E])
-allowed = np.abs(f) <= 1
-
-def band_edges(E, f, v0=v0, w=w, b=b):
-    # contiguous allowed intervals, with edges refined by root finding on (1/2) Tr M = +-1
-    ok = np.abs(f) <= 1
-    out, i = [], 0
-    while i < len(E):
-        if ok[i]:
-            j = i
-            while j + 1 < len(E) and ok[j + 1]:
-                j += 1
-            g = lambda e, s: half_trace(e, v0, w, b) - s
-            lo = brentq(g, E[i - 1], E[i], args=(np.sign(f[i]),)) if i > 0 else E[0]
-            hi = brentq(g, E[j], E[j + 1], args=(np.sign(f[j]),)) if j + 1 < len(E) else E[-1]
-            out.append((lo, hi))
-            i = j + 1
-        else:
-            i += 1
-    return out
-
-bands = band_edges(E, f)
-for n, (lo, hi) in enumerate(bands, start=1):
-    note = "   (continues above E_max)" if hi >= E[-1] else ""
-    print(f"band {n}:  {lo:.4f} eV  to  {hi:.4f} eV   width {hi - lo:.4f} eV{note}")
-
-plt.figure(figsize=(7, 3.4))
-plt.plot(E, f)
-plt.axhspan(-1, 1, color="C2", alpha=0.12)
-plt.axvline(v0, color="0.6", ls=":", lw=1)
-for lo, hi in bands:
-    plt.plot([lo, hi], [-1.9, -1.9], lw=6, color="C0", solid_capstyle="butt")
-plt.ylim(-2.2, 3); plt.xlabel("energy (eV)"); plt.ylabel("(1/2) Tr M")
-plt.title(f"v0 = {v0} eV,  w = {w} nm,  b = {b} nm")
-plt.show()
+times1 = np.linspace(0, 40, 201)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.4))
+for k0, lab, ls in [(0.0, "k0 = 0", "-"), (np.pi / 2, "k0 = pi/2a", "--")]:
+    x, dx = moments(evolve(hamiltonian(0.0), packet(k0, s=4.0), times1))
+    ax1.plot(times1, x, ls, label=lab)
+    ax2.plot(times1, dx, ls, label=lab)
+    v = np.polyfit(times1, x, 1)[0]
+    print(f"{lab:12s}  mean velocity {v:6.3f} sites per time unit,  width {dx[0]:.1f} -> {dx[-1]:.1f} sites")
+ax1.set_xlabel("time"); ax1.set_ylabel("<x> (sites)"); ax1.legend()
+ax2.set_xlabel("time"); ax2.set_ylabel("width (sites)"); ax2.legend()
+plt.tight_layout(); plt.show()
 """),
 ("md", r"""
-### 3. יחס הנפיצה
-בכל אנרגיה מותרת $k=\frac1a\arccos\left(\tfrac12\mathrm{Tr}\,M\right)$. משווים לאלקטרון חופשי, $\varepsilon=\frac{\hbar^2}{2m}(k+G)^2$, מקופל לאזור ברילואן הראשון.
+### 2. חבילת גלים בשדה: אוסילציות בלוך
+> 🔮 **נחשו:** החבילה מתחילה במנוחה, ב-$k_0=0$, והשדה דוחף אותה כל הזמן לאותו כיוון. האם היא תאיץ בלי סוף?
 
-> 🔮 **נחשו:** היכן יחס הנפיצה ייבדל הכי הרבה מזה של אלקטרון חופשי?
+משמאל: $|\psi_n(t)|^2$, הצפיפות בכל אתר בכל רגע. מימין: המקום הממוצע $\langle x\rangle(t)$.
 """),
 ("code", """
-k = np.arccos(np.clip(f[allowed], -1, 1)) / a
-plt.figure(figsize=(5.5, 4))
-plt.scatter(k * a / np.pi, E[allowed], s=1, color="C0")
-plt.scatter(-k * a / np.pi, E[allowed], s=1, color="C0")
-kk = np.linspace(-np.pi / a, np.pi / a, 300)
-for n in range(-3, 4):
-    plt.plot(kk * a / np.pi, C * (kk + 2 * np.pi * n / a) ** 2, "--", color="C1", lw=0.8)
-plt.axhline(v0, color="0.6", ls=":", lw=1)
-plt.ylim(0, E_max); plt.xlim(-1, 1)
-plt.xlabel("k a / pi"); plt.ylabel("energy (eV)"); plt.title("band structure (dashed: free electron, folded)")
-plt.show()
+times = np.linspace(0, t_max, 1301)
+psis = evolve(hamiltonian(F), packet(0.0), times)
+x, dx = moments(psis)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.6))
+ax1.imshow(np.abs(psis.T)**2, aspect="auto", origin="lower", cmap="magma",
+           extent=[times[0], times[-1], n[0], n[-1]])
+ax1.set_ylim(x.min() - 3 * sigma, 3 * sigma)
+ax1.set_xlabel("time"); ax1.set_ylabel("site")
+ax2.plot(times, x)
+ax2.set_xlabel("time"); ax2.set_ylabel("<x> (sites)")
+ax2.set_title(f"F = {F},  t = {t}")
+plt.tight_layout(); plt.show()
+
+# period: first return of <x> to a maximum; amplitude: peak-to-peak of <x>
+peaks = [i for i in range(1, len(x) - 1) if x[i - 1] < x[i] >= x[i + 1] and x[i] > x.max() - 0.05 * (x.max() - x.min())]
+if peaks:
+    print(f"period of <x>: {times[peaks[0]]:.1f}")
+else:
+    print("no full period within t_max: increase t_max")
+print(f"peak-to-peak amplitude of <x>: {x.max() - x.min():.1f} sites")
 """),
 ("md", r"""
-### 4. רוחב הפס הנמוך ביותר
-לכל עובי מחסום ברשימה `b_values` מוצאים את הפס הנמוך ביותר (מתחת לגובה המחסום) ומודדים את הרוחב שלו. הגרף בסקלה לוגריתמית.
-
-> 🔮 **נחשו:** איך הרוחב יקטן כשהמחסום מתעבה: כמו חזקה של $b$, או אקספוננציאלית?
+### 3. רמות האנרגיה בשדה
+> 🔮 **נחשו:** בלי שדה הרמות ממלאות פס ברוחב סופי. מה קורה להן כשמוסיפים את $Fn$?
 """),
 ("code", """
-def lowest_band(v0, w, b):
-    Es = np.linspace(1e-5, 0.995 * v0, 20000)
-    fs = np.array([half_trace(e, v0, w, b) for e in Es])
-    found = band_edges(Es, fs, v0, w, b)
-    return found[0] if found else (np.nan, np.nan)
-
-widths, centres = [], []
-print("   b (nm)    width (eV)    band centre (eV)")
-for bb in b_values:
-    lo, hi = lowest_band(v0, w, bb)
-    widths.append(hi - lo); centres.append(0.5 * (lo + hi))
-    print(f"   {bb:5.2f}     {hi - lo:.5f}       {0.5 * (lo + hi):.4f}")
-
+E = np.linalg.eigvalsh(hamiltonian(F))
+mid = E[N // 2 - 20: N // 2 + 21]          # levels far from the ends of the chain
+print(f"spacing between neighbouring levels in the middle: {np.mean(np.diff(mid)):.4f}   (F = {F})")
 plt.figure(figsize=(5.5, 3.4))
-plt.semilogy(b_values, widths, "o-")
-plt.xlabel("barrier thickness b (nm)"); plt.ylabel("width of lowest band (eV)")
-plt.title(f"v0 = {v0} eV,  w = {w} nm")
-plt.show()
+plt.plot(np.arange(len(mid)) - 20, mid, "o", ms=4)
+plt.xlabel("level index (middle of the spectrum)"); plt.ylabel("energy")
+plt.tight_layout(); plt.show()
 """),
 ("md", r"""
 ### 💬 שאלות לדיון
-1. למה הדטרמיננטה של מטריצת המעבר שווה ל-1 בכל אנרגיה?
-2. מה קורה ל-$\tfrac12\mathrm{Tr}\,M$ בדיוק בקצוות הפסים, ולאילו ערכים של $k$ זה מתאים?
-3. למה הפסים הנמוכים צרים יותר, והפערים בין הפסים הגבוהים קטנים יותר?
-4. מה הקשר בין רוחב הפס הנמוך ביותר לבין מודל הקשירה ההדוקה?
+1. למה בלי שדה החבילה עם $k_0=0$ אינה זזה ומתרחבת, והחבילה עם $k_0=\pi/2a$ זזה כמעט בלי להתרחב?
+2. האם המהירות שנמדדה בחלק 1 עבור $k_0=\pi/2a$ מתאימה למשוואה (5) בתרגול?
+3. לאיזה כיוון זזה החבילה בחלק 2 ביחס לשדה, ולמה?
+4. מה הקשר בין המרווח בין הרמות בחלק 3 לבין זמן המחזור בחלק 2?
 
 <details>
 <summary>🗝️ הכוונה לתשובות (לחצו לפתיחה)</summary>
 
-1. תרגול 9, סעיף 3 (הוורונסקיאן של שני פתרונות אינו משתנה לאורך התא).
-2. תרגול 9, סעיף 3 (קצוות הפסים ב-$\mathrm{Tr}\,M=\pm2$).
-3. תרגול 9, סעיף 4, והאיור של מודל הדלתא; תרגיל הבית, שאלה 3.
-4. תרגיל הבית, שאלה 1(א) (רוחב הפס של שרשרת קשירה הדוקה) ושאלה 3; וגם תרגול 9, תרגיל 1, במקרה $\varepsilon_A=\varepsilon_B$.
+1. תרגול 9, סעיף 3: מהירות החבורה, משוואה (5), והמסה האפקטיבית, משוואה (6). מה העקמומיות של הפס באמצע הפס?
+2. תרגול 9, משוואה (5), עם יחס הנפיצה של תרגיל הבית, שאלה 1(א).
+3. תרגול 9, תרגיל 2(א), משוואה (7).
+4. תרגול 9, תרגיל 2(א); כאשר כל ההפרשים $E_j-E_{j'}$ הם כפולות של $F$, כל האיברים בסכום שבתיאור ההדגמה חוזרים לפאזה ההתחלתית באותו זמן.
 
 אם אינכם יודעים לענות על אחת השאלות, חזרו לסעיף המתאים בתרגול.
 
 </details>
 
-> ✅ **סיימתם?** תשובות לשאלות הדיון אינן להגשה. הסעיף החישובי בתרגיל הבית נשען על המחברת הזו. בהצלחה!
+> ✅ **סיימתם?** תשובות לשאלות הדיון אינן להגשה. הסעיף החישובי בתרגיל הבית נשען על חלק 2 במחברת הזו. בהצלחה!
 """),
 ]
 
