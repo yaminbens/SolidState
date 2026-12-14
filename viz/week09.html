@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>מודל קרוניג-פני</title>
+<title>שרשרת קשירה הדוקה עם שני אתרים בתא</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Course palette (same as site.css): ink, blue, teal, amber. */
@@ -22,59 +22,79 @@ body{padding:14px max(14px,env(safe-area-inset-left)) 28px}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 h1{margin:0;font-size:25px;font-weight:800;line-height:1.25}
 .lede{margin:4px 0 0;color:var(--muted);max-width:78ch}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(18,41,77,.06)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;
+  box-shadow:0 6px 18px rgba(18,41,77,.06)}
 .card>h2{margin:0 0 4px;font-size:18px;font-weight:700;border-right:5px solid var(--amber);padding-right:.6rem}
 .card>p.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
 canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--soft);touch-action:none}
-#ct{cursor:crosshair}
-.lamrow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px 18px;align-items:center}
-@media (max-width:640px){.lamrow{grid-template-columns:minmax(0,1fr)}}
+#cb{cursor:crosshair}
+.ctl{display:flex;flex-direction:column;gap:12px}
 .lab{font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;background:transparent;color:var(--fg);border:1px solid var(--line);
+  border-radius:999px;padding:4px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg button:focus-visible,input:focus-visible,button.act:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center}
 input[type=range]{width:100%;accent-color:var(--blue);direction:ltr}
-input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .box{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
 .box h3{margin:0 0 6px;font-size:14px;font-weight:700}
 .box p{margin:3px 0}
-.num{font-family:var(--f-num);direction:ltr;unicode-bidi:isolate;font-size:13px;white-space:nowrap}
+.num{font-family:var(--f-num);direction:ltr;unicode-bidi:isolate;font-size:13px}
+p .num{white-space:nowrap}
 output{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:left}
 .ctlrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-top:12px}
 @media (max-width:760px){.ctlrow{grid-template-columns:minmax(0,1fr)}}
+button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:5px 14px;cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px}
+.f{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.bar{display:inline-block;width:18px;height:4px;border-radius:2px;margin-inline-end:5px;vertical-align:3px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>מודל קרוניג-פני: פסים ממטריצת המעבר</h1>
-    <p class="lede">אלקטרון בשרשרת של מחסומי דלתא, <span class="num">U(x) = V₀ Σ δ(x − na)</span>. משפט בלוך נותן <span class="num">cos ka = ½ Tr M(ε) = cos αa + P sin(αa)/(αa)</span>, כאשר <span class="num">ε = ħ²α²/2m</span> ו-<span class="num">P = mV₀a/ħ²</span> הוא החוזק של המחסומים. בוחרים אנרגיה, בפס או בפער, ורואים את הערכים העצמיים של מטריצת המעבר ואת הפתרון לאורך השרשרת. אין צורך להריץ דבר.</p>
+    <h1>שרשרת קשירה הדוקה עם שני אתרים בתא: מתי נפתח פער</h1>
+    <p class="lede">השרשרת של תרגיל 1 בתרגול 9: בכל תא אתר A ואתר B, באנרגיות ε<sub>A</sub> ו-ε<sub>B</sub>, ואיברי מעבר t<sub>1</sub> בתוך התא ו-t<sub>2</sub> בין התאים. משנים את ההבדל בין האתרים ואת ההבדל בין הקשרים, ורואים את שני הפסים, את הפער בקצה האזור ואת המצב עצמו על השרשרת. אין צורך להריץ דבר.</p>
   </header>
 
+  <!-- ================= Panel 1: bands ================= -->
   <section class="card">
-    <h2>התנאי לפסים</h2>
-    <p class="sub">הגרף הוא <span class="num">½ Tr M</span> כפונקציה של <span class="num">αa</span>. אנרגיות שבהן הוא בתוך הרצועה המוצללת שייכות לפסים (הקווים הכחולים בתחתית); השאר הן פערים. לחצו או גררו על הגרף כדי לבחור אנרגיה, גם בתוך פער.</p>
-    <canvas id="ct" width="680" height="300" aria-label="חצי העקבה של מטריצת המעבר"></canvas>
+    <h2>שני הפסים והפער</h2>
+    <p class="sub">לחצו או גררו על הגרף כדי לבחור וקטור גל ופס; המצב שנבחר מוצג בחלק התחתון. האנרגיות נמדדות מ-<span class="f">ε̄ = (ε<sub>A</sub> + ε<sub>B</sub>)/2</span>, ביחידות של איבר מעבר t, ו-a הוא אורך התא.</p>
+    <canvas id="cb" width="680" height="400" aria-label="שני הפסים של השרשרת"></canvas>
+    <div class="legend"><span><span class="bar" style="background:var(--teal)"></span>הפס התחתון ε<sub>−</sub>(k)</span><span><span class="bar" style="background:var(--rose)"></span>הפס העליון ε<sub>+</sub>(k)</span><span><span class="bar" style="background:var(--amber);opacity:.45;height:9px"></span>תחום האנרגיות של הפער</span></div>
     <div class="ctlrow">
-      <div><div class="row"><span class="lab" style="margin:0">חוזק המחסומים P</span><input id="P" type="range" min="0" max="3" step="0.01" value="1.5"><output id="Po"></output></div></div>
-      <div class="box" id="tinfo"></div>
+      <div class="ctl">
+        <div>
+          <div class="lab">שלושת המקרים של תרגיל 1(ב)</div>
+          <div class="seg" id="pseg">
+            <button data-p="1">מקרה 1: אטומים שונים</button>
+            <button data-p="2">מקרה 2: קשרים שונים</button>
+            <button data-p="3">מקרה 3: אטומים זהים וקשרים שווים</button>
+          </div>
+        </div>
+        <div class="row"><span class="lab" style="margin:0"><span class="f">(ε<sub>A</sub> − ε<sub>B</sub>) / t</span></span><input id="de" type="range" min="-2" max="2" step="0.05" value="0"><output id="deo"></output></div>
+        <div class="row"><span class="lab" style="margin:0"><span class="f">t<sub>1</sub> / t</span> (בתוך התא)</span><input id="t1" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="t1o"></output></div>
+        <div class="row"><span class="lab" style="margin:0"><span class="f">t<sub>2</sub> / t</span> (בין התאים)</span><input id="t2" type="range" min="0.25" max="1.5" step="0.05" value="1"><output id="t2o"></output></div>
+      </div>
+      <div class="ctl"><div class="box" id="binfo"></div></div>
     </div>
   </section>
 
+  <!-- ================= Panel 2: the state on the chain ================= -->
   <section class="card">
-    <h2>הערכים העצמיים של מטריצת המעבר</h2>
-    <p class="sub">מכיוון ש-<span class="num">det M = 1</span>, מכפלת שני הערכים העצמיים היא 1: הם <span class="num">λ</span> ו-<span class="num">1/λ</span>, עם <span class="num">λ + 1/λ = Tr M</span>. כאשר <span class="num">|½ Tr M| ≤ 1</span> שניהם על מעגל היחידה, <span class="num">λ = e^(±ika)</span>; אחרת הם ממשיים, ואחד מהם גדול מ-1 בערכו המוחלט.</p>
-    <div class="lamrow">
-      <canvas id="cl" width="300" height="300" aria-label="הערכים העצמיים במישור המרוכב"></canvas>
-      <div class="box" id="linfo"></div>
+    <h2>המצב על השרשרת</h2>
+    <p class="sub">המקדמים <span class="f">φ<sub>n</sub><sup>A</sup> = α<sub>A</sub>e<sup>ikna</sup></span> ו-<span class="f">φ<sub>n</sub><sup>B</sup> = α<sub>B</sub>e<sup>ikna</sup></span> לאורך שישה תאים. גובה העמודה הוא החלק הממשי של המקדם, שמסתובב בזמן כמו <span class="f">e<sup>−iεt/ħ</sup></span>; המסגרת המקווקוות היא הערך המוחלט. קו עבה: t<sub>1</sub>, בתוך התא; קו מקווקו: t<sub>2</sub>, בין התאים. צבע הקשר הוא תרומתו לאנרגיה: ירוק מוריד אותה, אדום מעלה.</p>
+    <canvas id="cc" width="680" height="270" aria-label="המצב על השרשרת"></canvas>
+    <div class="legend"><span><span class="dot" style="background:var(--blue)"></span>אתר A</span><span><span class="dot" style="background:var(--amber)"></span>אתר B</span><span><span class="bar" style="background:var(--teal)"></span>קשר שמוריד את האנרגיה</span><span><span class="bar" style="background:var(--rose)"></span>קשר שמעלה את האנרגיה</span></div>
+    <div class="ctlrow">
+      <div class="ctl">
+        <div><button class="act" id="play" type="button">עצור</button></div>
+      </div>
+      <div class="ctl"><div class="box" id="cinfo"></div></div>
     </div>
-  </section>
-
-  <section class="card">
-    <h2>הפתרון באנרגיה שנבחרה</h2>
-    <p class="sub">בפס: החלק הממשי של פונקציית בלוך ψ(x) והמעטפת |ψ(x)| לאורך שישה תאים. בפער: הפתרון שמוכפל ב-λ בכל תא; אין פתרון חסום, ולכן אין מצב בלוך. הקווים האנכיים הם מיקומי המחסומים.</p>
-    <canvas id="cw" width="680" height="260" aria-label="פונקציית הגל"></canvas>
-    <div class="box" id="winfo" style="margin-top:12px"></div>
   </section>
 </div>
 
@@ -83,6 +103,8 @@ output{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;
 "use strict";
 const $ = id => document.getElementById(id);
 const PI = Math.PI, TAU = 2*Math.PI;
+
+/* ---------------- theme: follow the course site (same origin) or the OS ---------------- */
 function applyTheme(){
   let dark=false;
   try{ const p=window.parent&&window.parent!==window?window.parent.document.documentElement:null; if(p) dark=p.classList.contains("dark"); else throw 0; }
@@ -95,129 +117,170 @@ if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEvent
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function setupCanvas(c){
   const dpr=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth||c.width, ratio=c.dataset.r?+c.dataset.r:c.height/c.width;
-  c.dataset.r=ratio; const W=Math.round(w*dpr), H=Math.round(w*ratio*dpr);
+  c.dataset.r=ratio;
+  const W=Math.round(w*dpr), H=Math.round(w*ratio*dpr);
   if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
   const ctx=c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h:w*ratio};
 }
-function label(ctx,t,x,y,col,size,align){ ctx.font=`500 ${size||12}px `+css("--f-num"); ctx.fillStyle=col; ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.direction="ltr"; ctx.fillText(t,x,y); }
-const fmt=(x,d)=>(Math.abs(x)<5e-4?0:x).toFixed(d===undefined?3:d);
+function label(ctx,t,x,y,col,size,align,base){ ctx.font=`500 ${size||13}px `+css("--f-num"); ctx.fillStyle=col; ctx.textAlign=align||"center"; ctx.textBaseline=base||"middle"; ctx.direction="ltr"; ctx.fillText(t,x,y); }
+const fmt = (x,d) => (Math.abs(x)<5e-4?0:x).toFixed(d===undefined?3:d);
+function alpha(col,a){ // css colour (#rrggbb) with opacity
+  const m=/^#([0-9a-f]{6})$/i.exec(col); if(!m) return col;
+  const v=parseInt(m[1],16); return `rgba(${v>>16&255},${v>>8&255},${v&255},${a})`; }
 
-/* ---------------- physics (a = 1, energy = x^2 with x = alpha a) ---------------- */
-const XMAX = 4*PI;
-const S = { P:1.5, sel:{ x:0.8*PI, sgn:1 } };
-const f = x => Math.cos(x) + S.P*Math.sin(x)/x;
-function edge(a,b){ // bisection for |f| = 1 between an allowed and a forbidden point
-  const okA=Math.abs(f(a))<=1; for(let i=0;i<50;i++){ const m=0.5*(a+b); if((Math.abs(f(m))<=1)===okA) a=m; else b=m; } return 0.5*(a+b); }
-function bandsList(){
-  const n=4000, out=[]; let inBand=false, lo=0, prev=1e-6;
-  for(let i=1;i<=n;i++){ const x=XMAX*i/n, ok=Math.abs(f(x))<=1;
-    if(ok&&!inBand){ lo=edge(x,prev); inBand=true; } if(!ok&&inBand){ out.push([lo,edge(prev,x)]); inBand=false; } prev=x; }
-  if(inBand) out.push([lo,XMAX]);
-  return out;
+/* ---------------- physics (tutorial 9, exercise 1) ----------------
+   Energies relative to (eA+eB)/2, so eA = D and eB = -D with D = (eA - eB)/2. k is in units of 1/a (a = cell length).
+   H(k) = [[D, -h],[-h*, -D]], h(k) = t1 + t2 e^{-ika};  e_pm = pm sqrt(D^2 + |h|^2). */
+const S = { de:0, t1:1, t2:1, k:PI, band:0, playing:true, th:0 };
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]], conj=a=>[a[0],-a[1]], cabs=a=>Math.hypot(a[0],a[1]);
+function hk(k){ return [S.t1+S.t2*Math.cos(k), -S.t2*Math.sin(k)]; }
+function bands(k){ const D=S.de/2, h=hk(k), r=Math.sqrt(D*D+h[0]*h[0]+h[1]*h[1]); return [-r, r]; }
+// normalised eigenvector [alphaA, alphaB] (complex) of band b at k; the larger component is real and positive
+function eigvec(k,b){
+  const D=S.de/2; let h=hk(k);
+  // at a degeneracy (case 3 at the zone edge) any vector is an eigenvector: take the limit from inside the zone
+  if(Math.abs(D)<1e-9 && cabs(h)<1e-9){ k=k-Math.sign(k||1)*1e-6; h=hk(k); }
+  const lam=bands(k)[b];
+  // (D - lam) x - h y = 0  ->  (x, y) = (h, D - lam);  or from the 2nd row: (x, y) = (-(D + lam), h*)
+  let x=[h[0],h[1]], y=[D-lam,0];
+  const x2=[-(D+lam),0], y2=conj(h);
+  if(cabs(x)+cabs(y) < cabs(x2)+cabs(y2)){ x=x2; y=y2; }
+  const n=Math.hypot(cabs(x),cabs(y)); x=[x[0]/n,x[1]/n]; y=[y[0]/n,y[1]/n];
+  const big=cabs(x)>=cabs(y)?x:y, ph=Math.atan2(big[1],big[0]), rot=[Math.cos(-ph),Math.sin(-ph)];
+  return [cmul(x,rot), cmul(y,rot)];
 }
-function bandIndex(x){ const B=bandsList(); for(let i=0;i<B.length;i++) if(x>=B[i][0]-1e-9&&x<=B[i][1]+1e-9) return i; return -1; }
-// transfer matrix of one cell: free propagation over a = 1, then the delta kink (psi' jumps by 2P psi)
-function cellM(x){ const c=Math.cos(x), s=Math.sin(x), g=2*S.P;
-  const F=[[c, s/x],[-x*s, c]]; return [[F[0][0],F[0][1]],[g*F[0][0]+F[1][0], g*F[0][1]+F[1][1]]]; }
-function blochState(x, sgn){
-  const M=cellM(x), fv=Math.max(-1,Math.min(1,f(x))), k=sgn*Math.acos(fv), lr=Math.cos(k), li=Math.sin(k);
-  // eigenvector (M - lambda) v = 0:  v = (M01, lambda - M00)
-  let v=[[M[0][1],0],[lr-M[0][0],li]];
-  if(Math.hypot(...v[0])+Math.hypot(...v[1])<1e-9) v=[[lr-M[1][1],li],[M[1][0],0]];
-  return {k, v};
+// energy split: on-site part, the t1 bonds and the t2 bonds (per cell); the three add up to the band energy
+function split(k,b){
+  const D=S.de/2, [A,B]=eigvec(k,b), ab=cmul(conj(A),B), e=[Math.cos(k),-Math.sin(k)], abe=cmul(ab,e);
+  const site=D*(A[0]*A[0]+A[1]*A[1])-D*(B[0]*B[0]+B[1]*B[1]);
+  return {site, b1:-2*S.t1*ab[0], b2:-2*S.t2*abe[0], wA:A[0]*A[0]+A[1]*A[1], wB:B[0]*B[0]+B[1]*B[1], re1:ab[0], re2:abe[0]};
 }
-const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]];
-function psiAt(X, st, x){
-  const n=Math.floor(X), y=X-n, c=Math.cos(x*y), s=Math.sin(x*y);
-  const p=[c*st.v[0][0]+(s/x)*st.v[1][0], c*st.v[0][1]+(s/x)*st.v[1][1]];
-  const ph=[Math.cos(st.k*n), Math.sin(st.k*n)];
-  return cmul(ph,p);
-}
+const gapAtEdge = () => { const b=bands(PI); return b[1]-b[0]; };
+const gapFormula = () => 2*Math.sqrt((S.de/2)**2+(S.t1-S.t2)**2);
+const EMAX = 3.4;   // fixed energy axis, so that the bands can be compared while the sliders move
 
-/* ---------------- panel 1: half-trace (click to choose any energy) ---------------- */
-let G1=null;
-function drawTrace(){
-  const {ctx,w,h}=setupCanvas($("ct")); ctx.clearRect(0,0,w,h);
-  const L=40,R=14,T=12,B=40, ymin=-2.4, ymax=Math.max(2.6, 1+S.P+0.3);
-  const X=x=>L+x/XMAX*(w-L-R), Y=y=>T+(ymax-y)/(ymax-ymin)*(h-T-B);
-  G1={L,R,w};
-  ctx.fillStyle=css("--teal"); ctx.globalAlpha=.12; ctx.fillRect(L,Y(1),w-L-R,Y(-1)-Y(1)); ctx.globalAlpha=1;
-  ctx.strokeStyle=css("--line"); ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,h-B); ctx.lineTo(w-R,h-B); ctx.stroke();
-  [1,-1,0].forEach(v=>{ ctx.strokeStyle=css("--muted"); ctx.globalAlpha=v?0.6:0.25; ctx.beginPath(); ctx.moveTo(L,Y(v)); ctx.lineTo(w-R,Y(v)); ctx.stroke(); ctx.globalAlpha=1; label(ctx,String(v),L-8,Y(v),css("--muted"),11,"right"); });
-  for(let n=0;n<=4;n++) label(ctx,n===0?"0":n===1?"π":n+"π",X(n*PI),h-B+14,css("--muted"),12);
-  label(ctx,"α a",(L+w-R)/2,h-8,css("--muted"),12);
-  ctx.strokeStyle=css("--blue"); ctx.lineWidth=2.2; ctx.beginPath();
-  for(let i=1;i<=800;i++){ const x=XMAX*i/800, y=Math.max(ymin,Math.min(ymax,f(x))); i===1?ctx.moveTo(X(x),Y(y)):ctx.lineTo(X(x),Y(y)); } ctx.stroke();
-  ctx.fillStyle=css("--blue"); bandsList().forEach(([a,b])=>ctx.fillRect(X(a),Y(-2.15),X(b)-X(a),8));
-  ctx.strokeStyle=css("--rose"); ctx.globalAlpha=.5; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(X(S.sel.x),T); ctx.lineTo(X(S.sel.x),h-B); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
-  ctx.fillStyle=css("--rose"); ctx.beginPath(); ctx.arc(X(S.sel.x),Y(Math.max(ymin,Math.min(ymax,f(S.sel.x)))),6,0,TAU); ctx.fill();
-  const Bs=bandsList(); let s=`<h3>הפסים</h3>`;
-  Bs.forEach((b,i)=>{ s+=`<p>פס ${i+1}: <span class="num">αa/π = ${fmt(b[0]/PI,3)} – ${fmt(Math.min(b[1],XMAX)/PI,3)}</span></p>`; });
-  s+=`<p>כל פס מסתיים ב-<span class="num">αa = nπ</span>, ושם <span class="num">½ Tr M = ±1</span>.</p>`;
-  $("tinfo").innerHTML=s;
+/* ---------------- panel 1: bands ---------------- */
+let G=null;
+function drawBands(){
+  const {ctx,w,h}=setupCanvas($("cb")); ctx.clearRect(0,0,w,h);
+  const L=54,R=70,T=16,B=40, X=k=>L+(k+PI)/TAU*(w-L-R), Y=e=>T+(EMAX-e)/(2*EMAX)*(h-T-B);
+  G={X,Y,L,R,T,B,w,h};
+  const fg=css("--fg"), mu=css("--muted"), ln=css("--line");
+  // the energies of the gap (no state of either band)
+  let lmax=-1e9, umin=1e9; for(let i=0;i<=400;i++){ const b=bands(-PI+TAU*i/400); lmax=Math.max(lmax,b[0]); umin=Math.min(umin,b[1]); }
+  if(umin-lmax>1e-6){ ctx.fillStyle=alpha(css("--amber"),0.16); ctx.fillRect(L,Y(umin),w-L-R,Y(lmax)-Y(umin)); }
+  // grid and axes
+  ctx.lineWidth=1; ctx.strokeStyle=ln;
+  [-1,-0.5,0,0.5,1].forEach(q=>{ ctx.beginPath(); ctx.moveTo(X(q*PI),T); ctx.lineTo(X(q*PI),h-B); ctx.stroke(); label(ctx,(q===0?"0":(q>0?"":"−")+(Math.abs(q)===1?"1":"0.5")),X(q*PI),h-B+14,mu,12); });
+  for(let e=-3;e<=3;e++){ ctx.beginPath(); ctx.moveTo(L,Y(e)); ctx.lineTo(w-R,Y(e)); ctx.stroke(); label(ctx,e===0?"0":(e<0?"−":"")+Math.abs(e),L-8,Y(e),mu,12,"right"); }
+  label(ctx,"ka/π",(L+w-R)/2,h-10,mu,13);
+  ctx.save(); ctx.translate(14,(T+h-B)/2); ctx.rotate(-PI/2); label(ctx,"(ε − ε̄)/t",0,0,mu,13); ctx.restore();
+  // the two bands
+  [[0,css("--teal")],[1,css("--rose")]].forEach(([b,col])=>{
+    ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=400;i++){ const k=-PI+TAU*i/400, y=Y(bands(k)[b]); i?ctx.lineTo(X(k),y):ctx.moveTo(X(k),y); }
+    ctx.stroke();
+  });
+  // the gap at the zone edge k = pi/a
+  const be=bands(PI), xg=w-R+20;
+  ctx.strokeStyle=fg; ctx.fillStyle=fg; ctx.lineWidth=1.4;
+  ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(X(PI),Y(be[0])); ctx.lineTo(xg,Y(be[0])); ctx.moveTo(X(PI),Y(be[1])); ctx.lineTo(xg,Y(be[1])); ctx.stroke(); ctx.setLineDash([]);
+  if(be[1]-be[0]>0.06){
+    ctx.beginPath(); ctx.moveTo(xg,Y(be[0])); ctx.lineTo(xg,Y(be[1])); ctx.stroke();
+    [[be[0],1],[be[1],-1]].forEach(([e,s])=>{ ctx.beginPath(); ctx.moveTo(xg,Y(e)); ctx.lineTo(xg-4,Y(e)+s*7); ctx.lineTo(xg+4,Y(e)+s*7); ctx.closePath(); ctx.fill(); });
+    label(ctx,"E_g",xg+8,Y(0)-9,fg,13,"left"); label(ctx,fmt(be[1]-be[0],2),xg+8,Y(0)+9,fg,12,"left");
+  } else { label(ctx,"E_g = 0",xg-6,Y(be[1])-14,fg,12,"left"); }
+  // the selected state
+  const e=bands(S.k)[S.band], col=S.band?css("--rose"):css("--teal");
+  ctx.strokeStyle=fg; ctx.lineWidth=1; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(X(S.k),T); ctx.lineTo(X(S.k),h-B); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(X(S.k),Y(e),7,0,TAU); ctx.fillStyle=css("--panel"); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=col; ctx.stroke();
 }
-function pickE(ev){ if(!G1) return; const r=$("ct").getBoundingClientRect(), px=ev.clientX-r.left;
-  const x=Math.max(0.02,Math.min(XMAX-1e-3,(px-G1.L)/(G1.w-G1.L-G1.R)*XMAX)); S.sel={x,sgn:1}; drawAll(); }
-let drag=false;
-$("ct").addEventListener("pointerdown",e=>{ drag=true; $("ct").setPointerCapture(e.pointerId); pickE(e); });
-$("ct").addEventListener("pointermove",e=>{ if(drag) pickE(e); });
-$("ct").addEventListener("pointerup",()=>{ drag=false; });
-
-/* ---------------- panel 2: eigenvalues of the transfer matrix ---------------- */
-function eigs(x){ const h=f(x);
-  if(Math.abs(h)<=1){ const s=Math.sqrt(1-h*h); return {band:true, h, l1:[h,s], l2:[h,-s], ka:Math.acos(h)}; }
-  const s=Math.sqrt(h*h-1), a=h+Math.sign(h)*s; return {band:false, h, l1:[a,0], l2:[1/a,0]}; }
-function drawLambda(){
-  const {ctx,w,h}=setupCanvas($("cl")); ctx.clearRect(0,0,w,h);
-  const c=w/2, cy=h/2, Rm=Math.min(w,h)/2-14, rng=2.6, sc=Rm/rng;
-  ctx.strokeStyle=css("--line"); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(c-Rm,cy); ctx.lineTo(c+Rm,cy); ctx.moveTo(c,cy-Rm); ctx.lineTo(c,cy+Rm); ctx.stroke();
-  label(ctx,"Re λ",c+Rm-16,cy-11,css("--muted"),11); label(ctx,"Im λ",c+24,cy-Rm+8,css("--muted"),11);
-  ctx.strokeStyle=css("--teal"); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(c,cy,sc,0,TAU); ctx.stroke();
-  [-1,1].forEach(v=>label(ctx,String(v),c+v*sc+(v>0?9:-9),cy+12,css("--muted"),11));
-  const E=eigs(S.sel.x);
-  const pt=(z,col)=>{ let X=z[0], Y=z[1], clip=false; const r=Math.hypot(X,Y); if(r>rng*0.94){ X*=rng*0.94/r; Y*=rng*0.94/r; clip=true; }
-    const px=c+X*sc, py=cy-Y*sc; ctx.fillStyle=col; ctx.strokeStyle=css("--edge"); ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(px,py,6.5,0,TAU); ctx.fill(); ctx.stroke();
-    if(clip) label(ctx,(z[0]>0?"→ ":"")+fmt(z[0],2)+(z[0]<0?" ←":""),px-(z[0]>0?34:-34),py-15,col,11); };
-  pt(E.l2,css("--blue")); pt(E.l1,css("--rose"));
-  let s=`<h3>${E.band?"האנרגיה בתוך פס":"האנרגיה בתוך פער"}</h3><p>אנרגיה <span class="num">${fmt(S.sel.x**2,2)} ħ²/2ma²</span>, כלומר <span class="num">αa/π = ${fmt(S.sel.x/PI)}</span>, ו-<span class="num">½ Tr M = ${fmt(E.h)}</span></p>`;
-  if(E.band) s+=`<p>שני הערכים העצמיים על מעגל היחידה: <span class="num">λ = e^(±ika)</span> עם <span class="num">ka/π = ${fmt(E.ka/PI)}</span>. הפתרון חוזר על עצמו בכל תא עד כדי פאזה: זה מצב בלוך.</p>`;
-  else s+=`<p>הערכים העצמיים ממשיים: <span class="num">λ = ${fmt(E.l1[0])}</span> ו-<span class="num">1/λ = ${fmt(E.l2[0])}</span>. פתרון אחד מוכפל ב-<span class="num">${fmt(Math.abs(E.l1[0]))}</span> בכל תא והשני מתכווץ באותו יחס${E.l1[0]<0?", ושניהם מחליפים סימן בכל תא":""}. אין פתרון חסום, ולכן אין מצב בלוך: זה פער.</p>`;
-  $("linfo").innerHTML=s;
+function pick(ev){
+  const c=$("cb"), r=c.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+  if(!G) return;
+  let k=-PI+(x-G.L)/(G.w-G.L-G.R)*TAU; k=Math.max(-PI,Math.min(PI,k));
+  const e=EMAX-(y-G.T)/(G.h-G.T-G.B)*2*EMAX, b=bands(k);
+  S.k=k; S.band=Math.abs(e-b[0])<=Math.abs(e-b[1])?0:1; drawAll();
 }
+let dragging=false;
+$("cb").addEventListener("pointerdown",e=>{ dragging=true; $("cb").setPointerCapture(e.pointerId); pick(e); });
+$("cb").addEventListener("pointermove",e=>{ if(dragging) pick(e); });
+$("cb").addEventListener("pointerup",()=>{ dragging=false; });
 
-/* ---------------- panel 3: the solution at the chosen energy ---------------- */
-function gapState(x){ const M=cellM(x), lam=eigs(x).l1[0];
-  let v=[M[0][1], lam-M[0][0]]; if(Math.hypot(...v)<1e-12) v=[lam-M[1][1], M[1][0]]; return {lam, v}; }
-function psiGap(X, g, x){ const n=Math.floor(X), y=X-n, c=Math.cos(x*y), s=Math.sin(x*y); return Math.pow(g.lam,n)*(c*g.v[0]+(s/x)*g.v[1]); }
-function drawWave(){
-  const {ctx,w,h}=setupCanvas($("cw")); ctx.clearRect(0,0,w,h);
-  const L=14,R=14,T=14,B=26, NC=6, N=1200, x=S.sel.x, band=Math.abs(f(x))<=1;
-  const xs=[], re=[], ab=[];
-  let st=null, g=null;
-  if(band) st=blochState(x,S.sel.sgn); else g=gapState(x);
-  for(let i=0;i<=N;i++){ const X=NC*i/N - 1e-9*(i===N);
-    if(band){ const p=psiAt(Math.max(0,X),st,x); xs.push(X); re.push(p[0]); ab.push(Math.hypot(p[0],p[1])); }
-    else { const v=psiGap(Math.max(0,X),g,x); xs.push(X); re.push(v); ab.push(Math.abs(v)); } }
-  const m=Math.max(...ab)||1;
-  const PX=X=>L+X/NC*(w-L-R), PY=v=>(T+h-B)/2-v/m*(h-T-B)/2*0.92;
-  ctx.strokeStyle=css("--line"); ctx.beginPath(); ctx.moveTo(L,PY(0)); ctx.lineTo(w-R,PY(0)); ctx.stroke();
-  for(let n=0;n<=NC;n++){ ctx.strokeStyle=css("--muted"); ctx.globalAlpha=.5; ctx.lineWidth=n===0||n===NC?1:2; ctx.beginPath(); ctx.moveTo(PX(n),T); ctx.lineTo(PX(n),h-B); ctx.stroke(); ctx.globalAlpha=1; label(ctx,String(n)+"a",PX(n),h-B+13,css("--muted"),11); }
-  if(band){ ctx.strokeStyle=css("--amber"); ctx.lineWidth=1.4; ctx.setLineDash([5,4]); ctx.beginPath(); xs.forEach((X,i)=>i?ctx.lineTo(PX(X),PY(ab[i])):ctx.moveTo(PX(X),PY(ab[i]))); ctx.stroke(); ctx.setLineDash([]); }
-  else { // growth by |lambda| per cell, through the cell-to-cell maxima
-    const m0=Math.max(...ab.slice(0,Math.floor(N/NC))), lam=Math.abs(g.lam);
-    ctx.strokeStyle=css("--amber"); ctx.lineWidth=1.4; ctx.setLineDash([5,4]);
-    for(const sg of [1,-1]){ ctx.beginPath(); for(let i=0;i<=200;i++){ const X=NC*i/200, v=sg*m0*Math.pow(lam,X); i?ctx.lineTo(PX(X),PY(v)):ctx.moveTo(PX(X),PY(v)); } ctx.stroke(); }
-    ctx.setLineDash([]); }
-  ctx.strokeStyle=css("--blue"); ctx.lineWidth=2.2; ctx.beginPath(); xs.forEach((X,i)=>i?ctx.lineTo(PX(X),PY(re[i])):ctx.moveTo(PX(X),PY(re[i]))); ctx.stroke();
-  const n=bandIndex(x);
-  if(band) $("winfo").innerHTML=`<h3>מצב בלוך</h3><p>פס <span class="num">${n+1}</span>, <span class="num">k a/π = ${fmt(st.k/PI)}</span>, אנרגיה <span class="num">${fmt(x*x,2)} ħ²/2ma²</span></p>
-  <p>${Math.abs(Math.abs(st.k)-PI)<0.02||Math.abs(st.k)<0.02?"בקצה פס (k = 0 או π/a) פונקציית הגל היא גל עומד: |ψ| מחזורי עם מחזור a, ו-ψ חוזר על עצמו או מחליף סימן בכל תא.":"|ψ| מחזורי עם מחזור a, אבל הפאזה של ψ מתקדמת ב-ka בכל תא: זה התוכן של משפט בלוך."}</p>`;
-  else $("winfo").innerHTML=`<h3>אין מצב בלוך</h3><p>בפער הפתרון מוכפל ב-<span class="num">λ = ${fmt(g.lam)}</span> בכל תא (הקו המקווקו: <span class="num">|λ|^(x/a)</span>). בשרשרת ארוכה פתרון כזה מתבדר בכיוון אחד, ולכן אינו מצב של האלקטרון; האנרגיה הזו אסורה.</p>`;
+function bandInfo(){
+  const g=gapAtEdge(), gf=gapFormula(), D=S.de/2;
+  let s=`<h3>הפער בקצה האזור</h3>
+  <p><span class="num">E_g = ε₊(π/a) − ε₋(π/a) = ${fmt(g)}</span></p>
+  <p><span class="num">2√(Δ² + (t₁ − t₂)²) = ${fmt(gf)}</span>, עם <span class="num">Δ = (ε_A − ε_B)/2 = ${fmt(D,3)}</span></p>`;
+  if(g<1e-6) s+=`<p>אין פער: שני הפסים נוגעים בקצה האזור, והם פס אחד מקופל.</p>`;
+  else if(Math.abs(D)<1e-9) s+=`<p>האתרים זהים, והפער נובע רק מההבדל בין הקשרים.</p>`;
+  else if(Math.abs(S.t1-S.t2)<1e-9) s+=`<p>הקשרים שווים, והפער נובע רק מההבדל בין האתרים.</p>`;
+  else s+=`<p>שני ההבדלים מצטרפים בריבוע, ולכן אינם מבטלים זה את זה.</p>`;
+  s+=`<h3 style="margin-top:10px">המצב שנבחר</h3>
+  <p><span class="num">ka/π = ${fmt(S.k/PI)}</span>, ${S.band?"הפס העליון":"הפס התחתון"}, <span class="num">(ε − ε̄)/t = ${fmt(bands(S.k)[S.band])}</span></p>`;
+  $("binfo").innerHTML=s;
 }
 
-function drawAll(){ $("Po").textContent=S.P.toFixed(2); drawTrace(); drawLambda(); drawWave(); }
-$("P").addEventListener("input",e=>{ S.P=+e.target.value; drawAll(); });
+/* ---------------- panel 2: the state on the chain ---------------- */
+const NCELL=6;
+function drawChain(){
+  const {ctx,w,h}=setupCanvas($("cc")); ctx.clearRect(0,0,w,h);
+  const L=34, R=34, sx=(w-L-R)/NCELL, X=x=>L+(x+0.25)*sx, top=12, bot=h-34, y0=(top+bot)/2, amp=(bot-top)/2-4;
+  const [A,B]=eigvec(S.k,S.band), sp=split(S.k,S.band);
+  const site=(j,n)=>{ const a=j?B:A, ph=S.k*n-S.th; return {re:a[0]*Math.cos(ph)-a[1]*Math.sin(ph), ab:cabs(a)}; };
+  // bonds, coloured by their contribution to the energy (time independent)
+  const teal=css("--teal"), rose=css("--rose"), mu=css("--muted");
+  const bondCol=(c,tt)=>{ const v=c/Math.max(1e-9,tt); return Math.abs(v)<0.02?alpha(mu,0.6):alpha(v<0?teal:rose,0.35+0.65*Math.min(1,Math.abs(v))); };
+  const c1=bondCol(sp.b1,S.t1), c2=bondCol(sp.b2,S.t2);
+  for(let n=-1;n<NCELL;n++){
+    ctx.strokeStyle=c2; ctx.lineWidth=2+5*S.t2; ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(X(n+0.5),y0); ctx.lineTo(X(n+1),y0); ctx.stroke();
+    if(n<0) continue;
+    ctx.strokeStyle=c1; ctx.lineWidth=2+5*S.t1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(X(n),y0); ctx.lineTo(X(n+0.5),y0); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // bars: Re(phi) and the |phi| frame, then the sites
+  const bw=Math.min(22,sx*0.18);
+  for(let n=0;n<NCELL;n++) [0,1].forEach(j=>{
+    const x=X(n+0.5*j), s=site(j,n), col=j?css("--amber"):css("--blue");
+    ctx.strokeStyle=alpha(col,0.7); ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.strokeRect(x-bw/2,y0-s.ab*amp,bw,2*s.ab*amp); ctx.setLineDash([]);
+    ctx.fillStyle=alpha(col,0.75); ctx.fillRect(x-bw/2,Math.min(y0,y0-s.re*amp),bw,Math.abs(s.re*amp));
+    ctx.beginPath(); ctx.arc(x,y0,8,0,TAU); ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle=css("--panel"); ctx.stroke();
+  });
+  // cell labels
+  for(let n=0;n<NCELL;n++){ label(ctx,`n = ${n}`,X(n+0.25),h-14,mu,11); }
+  ctx.strokeStyle=css("--line"); ctx.lineWidth=1;
+  for(let n=0;n<=NCELL;n++){ const x=X(n)-0.25*sx; ctx.beginPath(); ctx.moveTo(x,h-30); ctx.lineTo(x,h-6); ctx.stroke(); }
+}
+function chainInfo(){
+  const sp=split(S.k,S.band), e=bands(S.k)[S.band];
+  $("cinfo").innerHTML=`<h3>איפה האלקטרון ומה קובע את האנרגיה</h3>
+  <p>משקל על A: <span class="num">|α_A|² = ${fmt(sp.wA)}</span>, על B: <span class="num">|α_B|² = ${fmt(sp.wB)}</span></p>
+  <p>אנרגיית האתרים <span class="num">Δ(|α_A|² − |α_B|²) = ${fmt(sp.site)}</span></p>
+  <p>קשר <span class="num">t₁</span>: <span class="num">−2t₁ Re(α_A* α_B) = ${fmt(sp.b1)}</span></p>
+  <p>קשר <span class="num">t₂</span>: <span class="num">−2t₂ Re(α_A* α_B e^(−ika)) = ${fmt(sp.b2)}</span></p>
+  <p>סכום: <span class="num">${fmt(sp.site+sp.b1+sp.b2)} = (ε − ε̄)/t</span></p>`;
+}
 
+/* ---------------- controls ---------------- */
+const PRESETS = { "1":{de:1.5,t1:1,t2:1}, "2":{de:0,t1:1,t2:0.6}, "3":{de:0,t1:1,t2:1} };
+function syncControls(){
+  $("de").value=S.de; $("t1").value=S.t1; $("t2").value=S.t2;
+  $("deo").textContent=fmt(S.de,2); $("t1o").textContent=fmt(S.t1,2); $("t2o").textContent=fmt(S.t2,2);
+  document.querySelectorAll("#pseg button").forEach(b=>{ const p=PRESETS[b.dataset.p];
+    b.setAttribute("aria-pressed", String(Math.abs(p.de-S.de)<1e-9&&Math.abs(p.t1-S.t1)<1e-9&&Math.abs(p.t2-S.t2)<1e-9)); });
+}
+document.querySelectorAll("#pseg button").forEach(b=>b.addEventListener("click",()=>{ Object.assign(S,PRESETS[b.dataset.p]); drawAll(); }));
+[["de","de"],["t1","t1"],["t2","t2"]].forEach(([id,key])=>$(id).addEventListener("input",()=>{ S[key]=Math.round(+$(id).value*100)/100; drawAll(); }));
+$("play").addEventListener("click",()=>{ S.playing=!S.playing; $("play").textContent=S.playing?"עצור":"הפעל"; if(S.playing){ last=performance.now(); loop(); } });
+
+function drawAll(){ syncControls(); drawBands(); bandInfo(); drawChain(); chainInfo(); }
+let last=performance.now();
+function loop(){ if(!S.playing) return; const now=performance.now(); S.th+=Math.min(0.1,(now-last)/1000)*1.6; last=now; drawChain(); requestAnimationFrame(loop); }
+
+// When embedded in the course site (same origin), size the iframe box to the content height.
 function fitFrame(){ try{ const fe=window.frameElement; if(!fe) return;
   const pd=fe.ownerDocument, hh=Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)+48;
   let st=pd.getElementById("viz-fit"); if(!st){ st=pd.createElement("style"); st.id="viz-fit"; pd.head.appendChild(st); }
@@ -228,8 +291,9 @@ let rt=null; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTime
 window.addEventListener("load",fitFrame);
 if(window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.querySelector(".wrap"));
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawAll);
-drawAll(); fitFrame();
-window.__kp = { S, f, bandsList, blochState, psiAt, cellM, drawAll, eigs, gapState, psiGap };
+
+drawAll(); fitFrame(); loop();
+window.__gap = { S, bands, eigvec, split, gapAtEdge, gapFormula, drawAll, PRESETS };
 })();
 </script>
 </body>
