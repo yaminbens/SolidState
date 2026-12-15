@@ -321,7 +321,7 @@ function drawMotion(){
   atoms.forEach(a=>{ const yy=y0-a.u*ay; ctx.strokeStyle=a.c; ctx.globalAlpha=.6; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X(a.x),y0); ctx.lineTo(X(a.x),yy); ctx.stroke(); ctx.globalAlpha=1;
     ctx.fillStyle=a.c; ctx.beginPath(); ctx.arc(X(a.x),yy,6,0,TAU); ctx.fill(); });
   // info
-  let s=`<h3>מה רואים</h3>`;
+  let s=`<h3>תנועת השרשרת באופן שנבחר</h3>`;
   const ka=Math.abs(kr/PI);
   if(om<1e-6) s+=`<p>ω = 0: כל השרשרת זזה יחד, הזזה אחידה שאינה עולה אנרגיה.</p>`;
   else if(S.s==="mono") s+= ka>0.999?`<p>קצה אזור ברילואן: שכנים זזים בדיוק בניגוד פאזה, u<sub>n</sub> ∝ (−1)<sup>n</sup>. זה גל עומד ו-v<sub>g</sub> = 0.</p>`:`<p>גל נע, באורך גל <span class="num">λ = ${fmt(TAU/Math.max(1e-9,Math.abs(kr)),2)} a</span>.</p>`;

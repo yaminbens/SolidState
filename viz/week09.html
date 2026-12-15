@@ -55,7 +55,7 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
 <body>
 <div class="wrap">
   <header>
-    <h1>שרשרת קשירה הדוקה עם שני אתרים בתא: מתי נפתח פער</h1>
+    <h1>שרשרת קשירה הדוקה עם שני אתרים בתא: הפער בקצה האזור</h1>
     <p class="lede">השרשרת של תרגיל 1 בתרגול 9: בכל תא אתר A ואתר B, באנרגיות ε<sub>A</sub> ו-ε<sub>B</sub>, ואיברי מעבר t<sub>1</sub> בתוך התא ו-t<sub>2</sub> בין התאים. משנים את ההבדל בין האתרים ואת ההבדל בין הקשרים, ורואים את שני הפסים, את הפער בקצה האזור ואת המצב עצמו על השרשרת. אין צורך להריץ דבר.</p>
   </header>
 
@@ -256,7 +256,7 @@ function drawChain(){
 }
 function chainInfo(){
   const sp=split(S.k,S.band), e=bands(S.k)[S.band];
-  $("cinfo").innerHTML=`<h3>איפה האלקטרון ומה קובע את האנרגיה</h3>
+  $("cinfo").innerHTML=`<h3>משקלי האתרים ותרומות הקשרים לאנרגיה</h3>
   <p>משקל על A: <span class="num">|α_A|² = ${fmt(sp.wA)}</span>, על B: <span class="num">|α_B|² = ${fmt(sp.wB)}</span></p>
   <p>אנרגיית האתרים <span class="num">Δ(|α_A|² − |α_B|²) = ${fmt(sp.site)}</span></p>
   <p>קשר <span class="num">t₁</span>: <span class="num">−2t₁ Re(α_A* α_B) = ${fmt(sp.b1)}</span></p>
