@@ -7,12 +7,11 @@ project:
   license: CC-BY-4.0
   jupyter: true
   copyright: "2026"
-  # Weeks 10-11 and the old week 9 Kronig-Penney page (week09-kp page and viz/week09-kp.html; no longer part of
+  # Week 11 and the old week 9 Kronig-Penney page (week09-kp page and viz/week09-kp.html; no longer part of
   # tutorial 9) are kept in the repo but not published. To release a week: add its two files to the toc, its two cards
   # to index.md, and delete its line in exclude.
   exclude:
     - week09-kp*
-    - week10*
     - week11*
   toc:
     - file: index.md
@@ -31,6 +30,8 @@ project:
     - file: week08-phonons.md
     - file: week09.ipynb
     - file: week09-gap.md
+    - file: week10.ipynb
+    - file: week10-nfe.md
 site:
   template: book-theme
   title: מבוא למצב מוצק תשפ״ז
