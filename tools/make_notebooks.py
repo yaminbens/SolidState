@@ -1479,15 +1479,20 @@ print(f"2 |V_G| for G = 2 pi / a:           {1000 * 2 * abs(V_G(1)):8.3f} meV")
 
 # ------------------------------------------------------------------ week 11
 w11 = [
-("md", header(11, "שבוע 11 · קשירה הדוקה: צפיפות המצבים", "הדגמה לתרגול 11 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
+("md", header(11, "שבוע 11 · קשירה הדוקה: פסים וצפיפות המצבים", "הדגמה לתרגול 11 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
 ## תיאור ההדגמה
-בקירוב הקשירה ההדוקה עם רמה אחת בכל אטום של סריג ברווה, יחס הנפיצה הוא טור פורייה של איברי המעבר:
-$$\varepsilon(\mathbf k)=\varepsilon_0-t\sum_{\mathbf R}e^{i\mathbf k\cdot\mathbf R},$$
-כאשר הסכום הוא על השכנים $\mathbf R$ שאליהם האלקטרון יכול לקפוץ, כולם עם אותו איבר מעבר $t$. המחברת מקבלת רשימה של וקטורי השכנים (ביחידות של $a$), מחשבת את $\varepsilon(\mathbf k)$ על רשת צפופה של נקודות $\mathbf k$, ובונה מהן את צפיפות המצבים $g(\varepsilon)$ כהיסטוגרמה. ממנה מוצאים את אנרגיית פרמי עבור מספר נתון של אלקטרונים לאטום, ומשווים לצפיפות המצבים של אלקטרון חופשי עם המסה האפקטיבית של תחתית הפס.
+במודל הקשירה ההדוקה עם מספר אורביטלים באטום (משוואה (1) בתרגול 11), לכל $\mathbf k$ פותרים בעיית ערכים עצמיים בגודל מספר האורביטלים:
+$$\sum_nH_{mn}(\mathbf k)\,\alpha_n=\varepsilon\,\alpha_m,\qquad H_{mn}(\mathbf k)=E_m\delta_{mn}-\beta_{mn}-\sum_{\mathbf R\neq0}t_{mn}(\mathbf R)\,e^{i\mathbf k\cdot\mathbf R}.$$
+המחברת מקבלת רשימה של וקטורי השכנים $\mathbf R$ בסריג ברווה, ומטפלת בשני מקרים:
 
-**יחידות:** אורכים ביחידות של $a$, אנרגיות ביחידות של $t$, ו-$\varepsilon_0=0$. צפיפות המצבים היא למצבים לאטום, כולל שני מצבי ספין, כך שהשטח מתחת לגרף הוא 2.
+- **אורביטל $s$ אחד:** $t(\mathbf R)=t$ לכל השכנים, ויש פס אחד, $\varepsilon(\mathbf k)=\varepsilon_0-t\sum_{\mathbf R}\cos(\mathbf k\cdot\mathbf R)$ (משוואה (2) בתרגול).
+- **אורביטלי $p$, אחד לכל ממד:** מטריצת המעבר לשכן $\mathbf R$ היא $t(\mathbf R)=t_\sigma\hat{\mathbf R}\hat{\mathbf R}^T+t_\pi\left(\mathbb I-\hat{\mathbf R}\hat{\mathbf R}^T\right)$, עם $t_\sigma$ לאורך הקשר ו-$t_\pi$ בניצב לו (תרגול 11, סעיף 2), ויש פס לכל ממד.
 
-לצד המחברת יש גם [דף אינטראקטיבי](https://yaminbens.github.io/SolidState/week11-tb) עם סריג ריבועי ושרשרת מדומרת.
+המחברת מחשבת את הפסים על רשת צפופה של נקודות $\mathbf k$, ובונה מהם את צפיפות המצבים $g(\varepsilon)$ כהיסטוגרמה. ממנה מוצאים את אנרגיית פרמי עבור מספר נתון של אלקטרונים לאטום. לאורביטל $s$ משווים גם לצפיפות המצבים של אלקטרון חופשי עם המסה האפקטיבית של תחתית הפס.
+
+**יחידות:** אורכים ביחידות של $a$, ואנרגיות ביחידות של איבר המעבר, $t$ או $|t_\sigma|$. האנרגיות נמדדות מ-$\varepsilon_0$, או מ-$E'=E_p-\beta$ לאורביטלי $p$. צפיפות המצבים היא למצבים לאטום, כולל שני מצבי ספין, כך שהשטח מתחת לגרף הוא 2 לכל פס.
+
+לצד המחברת יש גם [דף אינטראקטיבי](https://yaminbens.github.io/SolidState/week11-tb) עם פס $s$ ופס $p_x$ בסריג ריבועי, וחפיפה של פסי $s$ ו-$p$.
 """),
 ("code", """
 import numpy as np
@@ -1498,119 +1503,313 @@ from math import gamma
 ("md", r"""
 ### ⚙️ פרמטרים
 - `neighbours` – רשימת וקטורי השכנים $\mathbf R$ ביחידות של $a$ (כל וקטור הוא tuple; מספר הרכיבים קובע את הממד). כל וקטור צריך להופיע יחד עם הנגדי לו.
-- `t` – איבר המעבר.
-- `electrons_per_atom` – מספר אלקטרוני ההולכה לאטום (בין 0 ל-2).
+- `orbitals` – `"s"` לאורביטל $s$ אחד, או `"p"` לאורביטלי $p$, אחד לכל ממד.
+- `t` – איבר המעבר של אורביטל $s$.
+- `t_sigma`, `t_pi` – איברי המעבר של אורביטלי $p$, לאורך הקשר ובניצב לו.
+- `electrons_per_atom` – מספר אלקטרוני ההולכה לאטום (עד 2 לכל פס).
 - `n_points` – מספר נקודות $\mathbf k$ בסך הכל (יותר: חלק יותר, איטי יותר).
 - `bins` – מספר העמודות בהיסטוגרמה.
 """),
 ("code", """
 # ---- Parameters ----
 neighbours = [(1, 0), (-1, 0), (0, 1), (0, -1)]   # vectors R in units of a
-t = 1.0                     # hopping (energy unit)
-electrons_per_atom = 1.0    # conduction electrons per atom (0 to 2)
+orbitals = "s"              # "s": one s orbital;  "p": one p orbital per dimension
+t = 1.0                     # s hopping (energy unit for s)
+t_sigma = -1.0              # p hopping along the bond (energy unit |t_sigma| for p)
+t_pi = 0.25                 # p hopping perpendicular to the bond
+electrons_per_atom = 1.0    # conduction electrons per atom (up to 2 per band)
 n_points = 1_000_000        # total number of k points
 bins = 120                  # histogram bins
 """),
 ("md", r"""
-### 1. יחס הנפיצה
-מחשבים את $\varepsilon(\mathbf k)$ על רשת אחידה בקובייה $0\le k_i<4\pi/a$, שמכילה מספר שלם של אזורי ברילואן לכל סריג שהשכנים שלו בעלי רכיבים שלמים או חצאי שלמים. בממד אחד מציירים את $\varepsilon(k)$, בשני ממדים קווים שווי אנרגיה, ובשלושה ממדים חתך ב-$k_z=0$. הקו העבה הוא משטח פרמי.
+### 1. הפסים
+מחשבים את הפסים על רשת אחידה בקובייה $0\le k_i<4\pi/a$, שמכילה מספר שלם של אזורי ברילואן לכל סריג שהשכנים שלו בעלי רכיבים שלמים או חצאי שלמים. בממד אחד מציירים את $\varepsilon(k)$, בשני ממדים קווים שווי אנרגיה של כל פס, ובשלושה ממדים חתך ב-$k_z=0$. הקו העבה הוא משטח פרמי.
 
-> 🔮 **נחשו:** היכן נמצאות תחתית הפס והפסגה שלו, ומה רוחב הפס?
+> 🔮 **נחשו:** היכן נמצאות תחתית הפס והפסגה שלו, ומה רוחב הפס? עם `orbitals = "p"` בסריג הריבועי: היכן נמצא המינימום של כל אחד משני הפסים?
 """),
 ("code", """
 R = np.array(neighbours, float)
 d = R.shape[1]
+Rhat = R / np.linalg.norm(R, axis=1, keepdims=True)
+if orbitals == "s":
+    T = t * np.ones((len(R), 1, 1))                       # 1x1 hopping 'matrix' per neighbour
+elif orbitals == "p":
+    P = Rhat[:, :, None] * Rhat[:, None, :]               # projector on the bond direction
+    T = t_sigma * P + t_pi * (np.eye(d) - P)              # t(R) = t_sigma RR^T + t_pi (I - RR^T)
+else:
+    raise ValueError('orbitals must be "s" or "p"')
+nb = T.shape[1]                                           # number of bands
+# On the square and cubic lattices every t(R) is diagonal: the orbitals do not mix, and the
+# band of p_x is the xx element of H(k). Otherwise the bands are the sorted eigenvalues.
+diagonal = np.allclose(T, T * np.eye(nb))
+names = ["s"] if orbitals == "s" else (["p_x", "p_y", "p_z"][:nb] if diagonal else [f"band {b + 1}" for b in range(nb)])
+
+def bands(kvecs):
+    # H(k) = -sum_R t(R) cos(k.R): neighbours come in pairs +-R with t(-R) = t(R)
+    c = np.cos(np.asarray(kvecs) @ R.T)                   # (..., n_neighbours)
+    H = -np.tensordot(c, T, axes=([-1], [0]))             # (..., nb, nb)
+    return np.diagonal(H, axis1=-2, axis2=-1) if diagonal else np.linalg.eigvalsh(H)   # (..., nb)
+
 nk = int(round(n_points ** (1 / d)))
 offsets = [0.31, 0.53, 0.71][:d]          # shifted grid avoids accidental degeneracies
 axes = [(np.arange(nk) + o) * 4 * np.pi / nk for o in offsets]
 K = np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, d)
-E = -t * np.cos(K @ R.T).sum(axis=1)       # eps(k) - eps0; the sum over +R and -R is real
+E = bands(K)                                              # (number of k points, nb)
 
-E_sorted = np.sort(E)
-i_F = int(round(electrons_per_atom / 2 * len(E))) - 1
-eF = E_sorted[min(max(i_F, 0), len(E) - 1)]
-print(f"dimension d = {d},  {len(R)} neighbours,  {len(E)} k points")
-print(f"band bottom = {E.min():.3f} t,  band top = {E.max():.3f} t,  width = {E.max() - E.min():.3f} t")
-print(f"Fermi energy for {electrons_per_atom} electrons per atom: eF - eps0 = {eF:.3f} t")
-
-def eps(kvecs):
-    return -t * np.cos(np.asarray(kvecs) @ R.T).sum(axis=-1)
+E_sorted = np.sort(E.ravel())
+i_F = int(round(electrons_per_atom / 2 * len(K))) - 1     # each k point holds 2 electrons per band
+eF = E_sorted[min(max(i_F, 0), len(E_sorted) - 1)]
+unit = "t" if orbitals == "s" else "|t_sigma|"
+print(f"dimension d = {d},  {len(R)} neighbours,  {nb} band(s),  {len(K)} k points" + ("" if diagonal or nb == 1 else ",  the orbitals mix"))
+for b in range(nb):
+    print(f"{names[b]}: bottom = {E[:, b].min():.3f} {unit},  top = {E[:, b].max():.3f} {unit},  width = {np.ptp(E[:, b]):.3f} {unit}")
+print(f"Fermi energy for {electrons_per_atom} electrons per atom: {eF:.3f} {unit}")
 
 k1 = np.linspace(-2 * np.pi, 2 * np.pi, 301)
-plt.figure(figsize=(5, 4))
-if d == 1:
-    plt.plot(k1 / np.pi, eps(k1[:, None]), color="C0")
-    plt.axhline(eF, color="C1", lw=2, label="Fermi energy"); plt.legend(frameon=False)
-    plt.xlabel("k a / pi"); plt.ylabel("energy / t")
-else:
-    KX, KY = np.meshgrid(k1, k1)
-    pts = np.stack([KX, KY] + [np.zeros_like(KX)] * (d - 2), -1)
-    Z = eps(pts)
-    plt.contour(KX / np.pi, KY / np.pi, Z, levels=14, colors="C0", linewidths=0.8, linestyles="solid")
-    plt.contour(KX / np.pi, KY / np.pi, Z, levels=[eF], colors="C1", linewidths=2.2)
-    plt.gca().set_aspect("equal")
-    plt.xlabel("kx a / pi"); plt.ylabel("ky a / pi")
-    plt.title("constant energy lines" + (" (cut at kz = 0)" if d == 3 else "") + ", thick: Fermi energy")
-plt.show()
+fig, axs = plt.subplots(1, nb, figsize=(4.6 * nb, 4), squeeze=False)
+for b in range(nb):
+    ax = axs[0, b]
+    if d == 1:
+        ax.plot(k1 / np.pi, bands(k1[:, None])[..., b], color="C0")
+        ax.axhline(eF, color="C1", lw=2, label="Fermi energy"); ax.legend(frameon=False)
+        ax.set_xlabel("k a / pi"); ax.set_ylabel(f"energy / {unit}")
+    else:
+        KX, KY = np.meshgrid(k1, k1)
+        pts = np.stack([KX, KY] + [np.zeros_like(KX)] * (d - 2), -1)
+        Z = bands(pts)[..., b]
+        ax.contour(KX / np.pi, KY / np.pi, Z, levels=14, colors="C0", linewidths=0.8, linestyles="solid")
+        if Z.min() < eF < Z.max():
+            ax.contour(KX / np.pi, KY / np.pi, Z, levels=[eF], colors="C1", linewidths=2.2)
+        ax.set_aspect("equal"); ax.set_xlabel("kx a / pi"); ax.set_ylabel("ky a / pi")
+        ax.set_title(f"{names[b]}" + (" (cut at kz = 0)" if d == 3 else "") + ", thick: Fermi energy", fontsize=10)
+plt.tight_layout(); plt.show()
 """),
 ("md", r"""
 ### 2. צפיפות המצבים
-ההיסטוגרמה של כל הערכים $\varepsilon(\mathbf k)$, מנורמלת כך שהשטח מתחתיה הוא 2 מצבים לאטום. המצבים מתחת לאנרגיית פרמי מאוכלסים.
+ההיסטוגרמה של כל ערכי האנרגיה של כל הפסים, מנורמלת כך שהשטח מתחתיה הוא 2 מצבים לאטום לכל פס. המצבים מתחת לאנרגיית פרמי מאוכלסים.
 
-> 🔮 **נחשו:** האם צפיפות המצבים תהיה גדולה יותר בקצות הפס או באמצעו?
+> 🔮 **נחשו:** האם צפיפות המצבים תהיה גדולה יותר בקצות הפס או באמצעו? ומה יקרה לה בתחתית של פס $p$ כאשר `t_pi` קטן?
 """),
 ("code", """
-h, edges = np.histogram(E, bins=bins, range=(E.min(), E.max()))
+Eall = E.ravel()
+h, edges = np.histogram(Eall, bins=bins, range=(Eall.min(), Eall.max()))
 de = edges[1] - edges[0]
 centres = 0.5 * (edges[1:] + edges[:-1])
-g = 2 * h / (len(E) * de)                 # states per atom per unit energy, both spins
+g = 2 * h / (len(K) * de)                 # states per atom per unit energy, both spins
 
 plt.figure(figsize=(6, 3.4))
 plt.plot(centres, g, color="C0", lw=1.8, label="tight binding")
 plt.fill_between(centres, 0, g, where=centres <= eF, color="C0", alpha=0.2, label="occupied")
 plt.axvline(eF, color="C1", lw=1.5, ls="-.", label="Fermi energy")
-plt.xlabel("(energy - eps0) / t"); plt.ylabel("g  [states per atom per t]")
+plt.xlabel(f"energy / {unit}"); plt.ylabel(f"g  [states per atom per {unit}]")
 plt.ylim(0, 1.15 * np.percentile(g, 99)); plt.legend(frameon=False)
 plt.show()
-print(f"g at the Fermi energy: {np.interp(eF, centres, g):.3f} per atom per t")
+print(f"g at the Fermi energy: {np.interp(eF, centres, g):.3f} per atom per {unit}")
 """),
 ("md", r"""
 ### 3. השוואה לאלקטרון חופשי עם מסה אפקטיבית
-ליד תחתית הפס, $\mathbf k=0$, אפשר לפתח $\varepsilon(\mathbf k)\approx\varepsilon_{\min}+\frac12\sum_{ij}M_{ij}k_ik_j$ עם $M_{ij}=t\sum_{\mathbf R}R_iR_j$ (זו מטריצת $\hbar^2/m^*$). צפיפות המצבים של אלקטרון חופשי עם אותה מסה היא הקו המקווקו. לשם כך צריך גם את הנפח לאטום, $v$; המחברת מוצאת אותו כנפח הקטן ביותר של תא שנפרש על ידי $d$ מהשכנים.
+לאורביטל $s$: ליד תחתית הפס, $\mathbf k=0$, אפשר לפתח $\varepsilon(\mathbf k)\approx\varepsilon_{\min}+\frac12\mathbf k^T M\mathbf k$, ולפי משוואה (3) בתרגול $M=\hbar^2(m^*)^{-1}=t\sum_{\mathbf R}\mathbf R\mathbf R^T$. צפיפות המצבים של אלקטרון חופשי עם אותה מסה היא הקו המקווקו. לשם כך צריך גם את הנפח לאטום, $v$; המחברת מוצאת אותו כנפח הקטן ביותר של תא שנפרש על ידי $d$ מהשכנים. עם `orbitals = "p"` החלק הזה מדלג על החישוב.
 
 > 🔮 **נחשו:** בכמה מרוחב הפס, מעל התחתית, הקירוב הזה עדיין טוב?
 """),
 ("code", """
-M = t * R.T @ R                                            # hbar^2 / m*  (units t a^2)
-v = min(abs(np.linalg.det(R[list(c)])) for c in combinations(range(len(R)), d)
-        if abs(np.linalg.det(R[list(c)])) > 1e-9)           # volume per atom (units a^d)
-Vd = np.pi ** (d / 2) / gamma(d / 2 + 1)                    # volume of the unit ball in d dimensions
-D = centres - E.min()
-g_free = np.where(D > 0, 2 * v * Vd * (d / 2) * 2 ** (d / 2) * np.abs(D) ** (d / 2 - 1)
-                  / (np.sqrt(np.linalg.det(M)) * (2 * np.pi) ** d), 0.0)
-print("hbar^2/m* tensor (units t a^2):"); print(M)
-print(f"volume per atom v = {v:.3f} a^{d}")
+if orbitals != "s":
+    print('This part compares an s band with a free electron; it is skipped for orbitals = "p".')
+else:
+    M = t * R.T @ R                                            # hbar^2 / m*  (units t a^2)
+    v = min(abs(np.linalg.det(R[list(c)])) for c in combinations(range(len(R)), d)
+            if abs(np.linalg.det(R[list(c)])) > 1e-9)           # volume per atom (units a^d)
+    Vd = np.pi ** (d / 2) / gamma(d / 2 + 1)                    # volume of the unit ball in d dimensions
+    D = centres - Eall.min()
+    g_free = np.where(D > 0, 2 * v * Vd * (d / 2) * 2 ** (d / 2) * np.abs(D) ** (d / 2 - 1)
+                      / (np.sqrt(np.linalg.det(M)) * (2 * np.pi) ** d), 0.0)
+    print("hbar^2/m* tensor (units t a^2):"); print(M)
+    print(f"volume per atom v = {v:.3f} a^{d}")
 
-lower = centres < 0.5 * (E.min() + E.max())
-plt.figure(figsize=(6, 3.4))
-plt.plot(centres, g, color="C0", lw=1.8, label="tight binding")
-plt.plot(centres[lower], g_free[lower], "--", color="C1", lw=1.6, label="effective mass")
-plt.xlabel("(energy - eps0) / t"); plt.ylabel("g  [states per atom per t]")
-plt.ylim(0, 1.15 * np.percentile(g, 99)); plt.legend(frameon=False)
-plt.show()
+    lower = centres < 0.5 * (Eall.min() + Eall.max())
+    plt.figure(figsize=(6, 3.4))
+    plt.plot(centres, g, color="C0", lw=1.8, label="tight binding")
+    plt.plot(centres[lower], g_free[lower], "--", color="C1", lw=1.6, label="effective mass")
+    plt.xlabel("energy / t"); plt.ylabel("g  [states per atom per t]")
+    plt.ylim(0, 1.15 * np.percentile(g, 99)); plt.legend(frameon=False)
+    plt.show()
 """),
 ("md", r"""
 ### 💬 שאלות לדיון
-1. מדוע צפיפות המצבים של הסריג הריבועי מתבדרת באמצע הפס, ומה מיוחד בקווים שווי האנרגיה באנרגיה זו?
-2. מדוע צפיפות המצבים סימטרית סביב $\varepsilon_0$ בסריג הריבועי? האם זה נכון לכל סריג?
-3. כיצד מתנהגת צפיפות המצבים בקצות הפס בממד אחד, בשניים ובשלושה, ומדוע?
+1. בסריג הריבועי עם `orbitals = "s"` צפיפות המצבים מתבדרת באמצע הפס. היכן באזור ברילואן נמצאים המצבים שבאנרגיה הזו, ומה מיוחד בפס שם?
+2. עם `orbitals = "p"`, `t_sigma = -1` ו-`t_pi = 0.25`, לצפיפות המצבים יש מדרגה בתחתית הפס ושני שיאים בתוך הפס. מה קובע את גובה המדרגה, ובאילו אנרגיות נמצאים השיאים?
+3. הקטינו את `t_pi` ל-`0.02`. כיצד משתנים צפיפות המצבים והקווים שווי האנרגיה, ומדוע הם דומים לאלה של שרשרת?
 
 <details>
 <summary>🗝️ הכוונה לתשובות (לחצו לפתיחה)</summary>
 
-1. תרגול 11, סעיף 2 (תרגיל 1) וסעיף 3 (נקודות אוכף).
-2. תרגול 11, סעיף 2, ותרגיל הבית, שאלה 3(ד).
-3. תרגול 11, סעיף 3, ותרגול 1 (צפיפות המצבים בממד $d$).
+1. תרגול 11, משוואה (5) ותרגיל 3(ב) (נקודות האוכף X ו-Y של פס $s$).
+2. תרגול 11, תרגיל 3(א) (המדרגה ומטריצת המסה של פס $p_x$) ותרגיל 3(ב) (נקודות האוכף $\Gamma$ ו-M של פס $p_x$).
+3. תרגול 11, תרגיל 3(ג) (צפיפות המצבים של שרשרת), ותרגיל 1 (הפסים של אורביטלי $p$).
+
+אם אינכם יודעים לענות על אחת השאלות, חזרו לסעיף המתאים בתרגול.
+
+</details>
+
+> ✅ **סיימתם?** תשובות לשאלות הדיון אינן להגשה. הסעיף החישובי בתרגיל הבית נשען על המחברת הזו. בהצלחה!
+"""),
+]
+
+
+# ------------------------------------------------------------------ week 12
+w12 = [
+("md", header(12, "שבוע 12 · דינמיקה סמי-קלאסית: מסלולים בשדה מגנטי", "הדגמה לתרגול 12 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
+## תיאור ההדגמה
+פס של קשירה הדוקה בשני ממדים, $\varepsilon(\mathbf k)=\varepsilon_0-t\sum_{\mathbf R}e^{i\mathbf k\cdot\mathbf R}$, כמו במחברת של שבוע 11, ושדה מגנטי $\mathbf H=H\hat{\mathbf z}$ ניצב למישור. לפי משוואות התנועה של אלקטרון בפס,
+$$\hbar\dot{\mathbf k}=-\frac ec\,\mathbf v\times\mathbf H,\qquad\mathbf v=\frac1\hbar\nabla_{\mathbf k}\varepsilon\qquad\Longrightarrow\qquad\dot{\mathbf k}=\frac{eH}{\hbar^2c}\,\hat{\mathbf z}\times\nabla_{\mathbf k}\varepsilon ,$$
+כלומר הנקודה $\mathbf k$ נעה לאורך קו שווה אנרגיה. המחברת עוקבת מספרית אחרי מסלול אחד בכל אנרגיה, מציירת אותו במרחב $\mathbf k$ ובמרחב הממשי, ומודדת את זמן המחזור $T$. ממנו מוגדרת המסה הציקלוטרונית, $m_c=eHT/2\pi c$, שמושווית ל-$\pi\hbar^2g(\varepsilon)$, כאשר $g$ היא צפיפות המצבים ליחידת שטח מספירת מצבים, כמו בשבוע 11.
+
+**יחידות:** אורכים ביחידות של $a$, אנרגיות ביחידות של $t$ ו-$\varepsilon_0=0$, זמן ביחידות של $\hbar^2c/(eHa^2t)$, ומסה ביחידות של $\hbar^2/(ta^2)$. במסלול במרחב הממשי, מרחקים ביחידות של $\hbar c/(eHa)$.
+
+לצד המחברת יש גם [דף אינטראקטיבי](https://yaminbens.github.io/SolidState/week12-orbits) עם המסלולים ועם ים פרמי בשדה חשמלי.
+"""),
+("code", """
+import numpy as np
+import matplotlib.pyplot as plt
+"""),
+("md", r"""
+### ⚙️ פרמטרים
+- `neighbours` – רשימת וקטורי השכנים $\mathbf R$ ביחידות של $a$, בשני ממדים. כל וקטור צריך להופיע יחד עם הנגדי לו.
+- `t` – איבר המעבר.
+- `energies` – האנרגיות של המסלולים שמצוירים בחלק 1.
+- `n_energies` – מספר האנרגיות בחלק 2.
+- `ds` – צעד האינטגרציה לאורך המסלול (קטן יותר: מדויק יותר, איטי יותר).
+"""),
+("code", """
+# ---- Parameters ----
+neighbours = [(1, 0), (-1, 0), (0, 1), (0, -1)]   # vectors R in units of a (2D)
+t = 1.0                          # hopping (energy unit)
+energies = [-3.0, -1.0, 1.0, 3.0]
+n_energies = 60
+ds = 0.01                        # step along the orbit (units 1/a)
+"""),
+("md", r"""
+### 1. מסלולים במרחב התנע ובמרחב הממשי
+המחברת מוצאת את תחתית הפס ואת הפסגה שלו, מתחילה כל מסלול בנקודה על הקו הישר ביניהן, ומתקדמת לאורך $\hat{\mathbf z}\times\nabla_{\mathbf k}\varepsilon$. משמאל: המסלולים במרחב $\mathbf k$, על רקע הקווים שווי האנרגיה; מסלול נגד כיוון השעון מסומן בכחול, ומסלול עם כיוון השעון בכתום. מימין: אותם מסלולים במרחב הממשי, כל אחד ביחס לנקודת ההתחלה שלו, $\mathbf r(t)-\mathbf r(0)=-\frac{\hbar c}{eH}\hat{\mathbf z}\times[\mathbf k(t)-\mathbf k(0)]$.
+
+> 🔮 **נחשו:** האם האלקטרון מקיף את המסלול באותו כיוון ליד תחתית הפס וליד הפסגה שלו?
+"""),
+("code", """
+R = np.array(neighbours, float)
+
+def eps(k):
+    return -t * np.cos(np.asarray(k) @ R.T).sum(axis=-1)
+
+def grad(k):
+    return t * (np.sin(np.asarray(k) @ R.T)[..., None] * R).sum(axis=-2)
+
+# band bottom and top on a grid, and the straight line between them
+g1 = np.linspace(-2 * np.pi, 2 * np.pi, 401)
+GX, GY = np.meshgrid(g1, g1, indexing="ij")
+P = np.stack([GX.ravel(), GY.ravel()], -1)
+Eg = eps(P)
+k_min = P[np.argmin(np.where(np.isclose(Eg, Eg.min(), atol=1e-6), np.linalg.norm(P, axis=1), np.inf))]
+tops = P[np.isclose(Eg, Eg.max(), atol=1e-6)]
+k_max = tops[np.argmin(np.linalg.norm(tops - k_min, axis=1))]
+print(f"band bottom {Eg.min():.3f} t at k = {np.round(k_min / np.pi, 3)} pi/a")
+print(f"band top    {Eg.max():.3f} t at k = {np.round(k_max / np.pi, 3)} pi/a")
+
+def start_point(E):
+    lo, hi = 0.0, 1.0
+    for _ in range(80):                       # bisection along k_min -> k_max
+        m = 0.5 * (lo + hi)
+        lo, hi = (m, hi) if eps(k_min + m * (k_max - k_min)) < E else (lo, m)
+    return k_min + lo * (k_max - k_min)
+
+def orbit(E, smax=200.0):
+    # follow dk/dt = z x grad(eps); returns the k path, the period T and the signed area
+    k0 = start_point(E); k = k0.copy(); s = T = 0.0; path = [k0.copy()]
+    def f(q):
+        g = grad(q); v = np.array([-g[1], g[0]])
+        return v / np.linalg.norm(v)
+    while s < smax:
+        a1 = f(k); a2 = f(k + 0.5 * ds * a1); a3 = f(k + 0.5 * ds * a2); a4 = f(k + ds * a3)
+        kn = k + ds * (a1 + 2 * a2 + 2 * a3 + a4) / 6
+        g = grad(kn); kn = kn - (eps(kn) - E) * g / (g @ g)      # stay on the energy line
+        T += 0.5 * ds * (1 / np.linalg.norm(grad(k)) + 1 / np.linalg.norm(g))
+        k, s = kn, s + ds; path.append(k.copy())
+        if s > 20 * ds and np.linalg.norm(k - k0) < 0.6 * ds:
+            break
+    path = np.array(path)
+    area = 0.5 * np.sum(path[:-1, 0] * path[1:, 1] - path[1:, 0] * path[:-1, 1])
+    return path, T, area
+
+fig, (axk, axr) = plt.subplots(1, 2, figsize=(10, 4.6))
+c0 = 0.5 * (k_min + k_max)
+w = 1.15 * np.linalg.norm(k_max - k_min)
+kx = np.linspace(c0[0] - w, c0[0] + w, 300); ky = np.linspace(c0[1] - w, c0[1] + w, 300)
+KX, KY = np.meshgrid(kx, ky)
+axk.contour(KX / np.pi, KY / np.pi, eps(np.stack([KX, KY], -1)), levels=16, colors="0.8", linewidths=0.7, linestyles="solid")
+for E, ls in zip(energies, ["-", "--", ":", "-."] * 3):
+    if not (Eg.min() + 1e-3 < E < Eg.max() - 1e-3):
+        print(f"E = {E:+.2f} t is outside the band (or at its edge): skipped"); continue
+    p, T, A = orbit(E)
+    col = "C0" if A > 0 else "C1"
+    axk.plot(p[:, 0] / np.pi, p[:, 1] / np.pi, color=col, lw=2, ls=ls)
+    i = len(p) // 8
+    axk.annotate("", xy=p[i + 3] / np.pi, xytext=p[i] / np.pi, arrowprops=dict(arrowstyle="->", color=col, lw=2))
+    r = np.stack([p[:, 1] - p[0, 1], -(p[:, 0] - p[0, 0])], -1)      # -(z x dk)
+    axr.plot(r[:, 0], r[:, 1], color=col, lw=2, ls=ls, label=f"E = {E:+.1f} t")
+    print(f"E = {E:+.2f} t:  {'counter-clockwise' if A > 0 else 'clockwise'},  m_c = {T / (2 * np.pi):.3f} hbar^2/(t a^2)")
+axk.set_aspect("equal"); axk.set_xlabel("kx a / pi"); axk.set_ylabel("ky a / pi"); axk.set_title("orbits in k space")
+axr.set_aspect("equal"); axr.set_xlabel("x  [hbar c / (e H a)]"); axr.set_ylabel("y"); axr.set_title("orbits in real space")
+axr.legend(frameon=False, fontsize=9)
+plt.tight_layout(); plt.show()
+"""),
+("md", r"""
+### 2. המסה הציקלוטרונית ומספירת המצבים
+לאורך כל הפס: זמן המחזור של המסלול שעובר בנקודת ההתחלה, בצורת $m_c=eHT/2\pi c$ (הנקודות), ולצידו $\pi\hbar^2g(\varepsilon)$, כאשר $g$ היא צפיפות המצבים ליחידת שטח (הקו), מהיסטוגרמה על אזור ברילואן כמו במחברת של שבוע 11.
+
+> 🔮 **נחשו:** מה קורה לזמן המחזור כשהמסלול עובר דרך נקודת אוכף, שבה $\nabla_{\mathbf k}\varepsilon=0$?
+"""),
+("code", """
+# density of states per unit area from a histogram over one zone
+a1 = R[0]; a2 = next(r for r in R[1:] if abs(a1[0] * r[1] - a1[1] * r[0]) > 1e-9)
+A = np.column_stack([a1, a2]); B = 2 * np.pi * np.linalg.inv(A).T
+area_cell = abs(np.linalg.det(A))
+u = (np.arange(1000) + 0.37) / 1000
+U, V = np.meshgrid(u, u, indexing="ij")
+Ez = eps(np.stack([U.ravel(), V.ravel()], -1) @ B.T)
+h, edges = np.histogram(Ez, bins=150)
+cen = 0.5 * (edges[1:] + edges[:-1])
+g_area = 2 * h / (len(Ez) * (edges[1] - edges[0])) / area_cell      # per t per a^2, both spins
+
+Es = np.linspace(Eg.min(), Eg.max(), n_energies + 1)
+Es = 0.5 * (Es[1:] + Es[:-1])                                       # avoid the band edges
+mc, sign = [], []
+for E in Es:
+    p, T, A_ = orbit(E)
+    mc.append(T / (2 * np.pi)); sign.append(np.sign(A_))
+mc, sign = np.array(mc), np.array(sign)
+
+plt.figure(figsize=(7, 3.8))
+plt.plot(cen, np.pi * g_area, color="0.5", lw=1.6, label="pi hbar^2 g(E)  (counting states)")
+plt.plot(Es[sign > 0], mc[sign > 0], "o", color="C0", ms=4, label="m_c, counter-clockwise orbit")
+plt.plot(Es[sign < 0], mc[sign < 0], "s", color="C1", ms=4, label="m_c, clockwise orbit")
+plt.xlabel("(E - eps0) / t"); plt.ylabel("mass  [hbar^2 / (t a^2)]")
+plt.ylim(0, 1.15 * np.percentile(np.pi * g_area, 98)); plt.legend(frameon=False, fontsize=9)
+plt.tight_layout(); plt.show()
+for E, m, sg in list(zip(Es, mc, sign))[:: max(1, n_energies // 10)]:
+    print(f"E = {E:+.3f} t:  m_c = {m:.3f},  pi hbar^2 g = {np.pi * np.interp(E, cen, g_area):.3f},  "
+          f"{'counter-clockwise' if sg > 0 else 'clockwise'}")
+"""),
+("md", r"""
+### 💬 שאלות לדיון
+1. מדוע הנקודה $\mathbf k$ מקיפה את המסלול בכיוונים הפוכים ליד תחתית הפס וליד הפסגה שלו?
+2. מדוע המסלול במרחב הממשי זהה בצורתו למסלול במרחב $\mathbf k$?
+3. מדוע זמן המחזור מתבדר באנרגיה אחת בתוך הפס, ומה מיוחד באנרגיה הזו בצפיפות המצבים?
+
+<details>
+<summary>🗝️ הכוונה לתשובות (לחצו לפתיחה)</summary>
+
+1. תרגול 12, תרגיל 1(א) ו-1(ב) (כיוון המהירות ביחס למסלול ליד Γ וליד M), ומשוואה (1).
+2. תרגול 12, סעיף 1, משוואה (2).
+3. תרגול 12, תרגיל 1(ג) (ההתבדרות הלוגריתמית של $m_c$ ליד X), ותרגול 11, תרגיל 3(ב) (נקודות האוכף וסינגולריות ואן הוב).
 
 אם אינכם יודעים לענות על אחת השאלות, חזרו לסעיף המתאים בתרגול.
 
@@ -1644,3 +1843,4 @@ if __name__ == "__main__":
     build("w9", w9, ROOT / "week09.ipynb")
     build("w10", w10, ROOT / "week10.ipynb")
     build("w11", w11, ROOT / "week11.ipynb")
+    build("w12", w12, ROOT / "week12.ipynb")

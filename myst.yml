@@ -13,6 +13,7 @@ project:
   exclude:
     - week09-kp*
     - week11*
+    - week12*
   toc:
     - file: index.md
     - file: week01.ipynb

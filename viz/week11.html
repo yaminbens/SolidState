@@ -26,7 +26,6 @@ h1{margin:0;font-size:25px;font-weight:800;line-height:1.25}
 .card>h2{margin:0 0 4px;font-size:18px;font-weight:700;border-right:5px solid var(--amber);padding-right:.6rem}
 .card>p.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
 canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--soft);touch-action:none}
-#cb{cursor:crosshair} #cm{cursor:grab} #cm:active{cursor:grabbing}
 .ctl{display:flex;flex-direction:column;gap:12px}
 .lab{font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:500}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -46,23 +45,29 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;align-items:center}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
 .grad{display:inline-block;width:90px;height:10px;border-radius:5px;vertical-align:-1px;background:linear-gradient(90deg,var(--amber),var(--blue))}
+.seg button[disabled]{opacity:.45;cursor:default}
+input[disabled]{opacity:.45}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>קשירה הדוקה: סריג ריבועי ושרשרת מדומרת</h1>
-    <p class="lede">אלקטרונים בקירוב הקשירה ההדוקה, עם רמה אחת בכל אטום. האנרגיות נמדדות מ-<span class="num">ε₀</span> וביחידות של איבר המעבר לשכנים הקרובים, <span class="num">t</span>. אין צורך להריץ דבר.</p>
+    <h1>קשירה הדוקה: פסי s ו-p בסריג ריבועי</h1>
+    <p class="lede">אלקטרונים בקירוב הקשירה ההדוקה בסריג ריבועי, עם מעבר לשכנים הקרובים בלבד. לפס <span class="num">s</span> האנרגיות ביחידות של <span class="num">t</span>, ולפסי <span class="num">p</span> ביחידות של <span class="num">|t_σ|</span>, עם <span class="num">t_σ &lt; 0 &lt; t_π</span>. אין צורך להריץ דבר.</p>
   </header>
 
   <section class="card">
-    <h2>סריג ריבועי: קווים שווי אנרגיה וצפיפות המצבים</h2>
-    <p class="sub">יחס הנפיצה <span class="num">ε(k) = −2t(cos kₓa + cos k_ya) − 4t′ cos kₓa cos k_ya</span>, עם איבר מעבר <span class="num">t′</span> לשכנים באלכסון. השטח המאוכלס באזור ברילואן הראשון צבוע, והקו העבה הוא משטח פרמי.</p>
-    <canvas id="cz" width="680" height="520" aria-label="אזור ברילואן"></canvas>
+    <h2>פס יחיד: קווים שווי אנרגיה וצפיפות המצבים</h2>
+    <p class="sub">פס <span class="num">s</span>: <span class="num">ε(k) − ε₀ = −2t(cos kₓa + cos k_ya)</span>. פס <span class="num">p_x</span>: <span class="num">ε(k) − E′ = −2t_σ cos kₓa − 2t_π cos k_ya</span>. השטח המאוכלס באזור ברילואן הראשון צבוע, והקו העבה הוא משטח פרמי. בצפיפות המצבים הקווים המקווקווים מסמנים את האנרגיות של נקודות האוכף.</p>
+    <div class="seg" id="bandseg" role="group" aria-label="בחירת הפס">
+      <button type="button" data-b="s" aria-pressed="true">פס s</button>
+      <button type="button" data-b="px" aria-pressed="false">פס p_x</button>
+    </div>
+    <canvas id="cz" width="680" height="520" aria-label="אזור ברילואן" style="margin-top:12px"></canvas>
     <canvas id="cg" width="680" height="300" aria-label="צפיפות המצבים" style="margin-top:12px"></canvas>
     <div class="ctlrow">
       <div class="ctl">
-        <div class="row"><span class="lab" style="margin:0">t′ / t</span><input id="tp" type="range" min="-0.4" max="0.4" step="0.01" value="0"><output id="tpo"></output></div>
+        <div class="row"><span class="lab" style="margin:0">t_π / |t_σ|</span><input id="tpi" type="range" min="0" max="1" step="0.01" value="0.25"><output id="tpio"></output></div>
         <div class="row"><span class="lab" style="margin:0">אלקטרונים לאטום</span><input id="ne" type="range" min="0.05" max="1.95" step="0.05" value="1"><output id="neo"></output></div>
       </div>
       <div class="box" id="sinfo"></div>
@@ -70,16 +75,18 @@ button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:
   </section>
 
   <section class="card">
-    <h2>שרשרת מדומרת: המעבר של פיירלס</h2>
-    <p class="sub">שרשרת שבה איברי המעבר מתחלפים, <span class="num">t + δ</span> ו-<span class="num">t − δ</span>, עם אלקטרון אחד לאטום. למעלה: שני הפסים באזור ברילואן של התא הכפול (הקו המנוקד: <span class="num">δ = 0</span>), והפס התחתון מאוכלס. למטה: האנרגיה לאטום, יחסית לשרשרת האחידה, של האלקטרונים ושל הסריג (מחיר אלסטי <span class="num">κ (δ/t)² t</span>).</p>
-    <canvas id="cp" width="680" height="300" aria-label="פסים של שרשרת מדומרת"></canvas>
-    <canvas id="ce" width="680" height="300" aria-label="אנרגיה כתלות בדימור" style="margin-top:12px"></canvas>
+    <h2>חפיפה של פסי s ו-p</h2>
+    <p class="sub">בכל אטום רמת <span class="num">s</span> באנרגיה <span class="num">E_s′</span> ורמות <span class="num">p_x</span>, <span class="num">p_y</span> באנרגיה <span class="num">E′</span>, בלי מעבר בין <span class="num">s</span> ל-<span class="num">p</span>, ושני אלקטרונים לכל אטום. למעלה: שלושת הפסים לאורך <span class="num">Γ–X–M–Γ</span> ואנרגיית פרמי. למטה: אזור ברילואן, עם המצבים הריקים בפס <span class="num">s</span> והמצבים המאוכלסים בפסי <span class="num">p</span>.</p>
+    <canvas id="cb" width="680" height="320" aria-label="הפסים לאורך מסלול סימטריה"></canvas>
+    <div class="legend"><span><span class="dot" style="background:var(--teal)"></span>פס s</span><span><span class="dot" style="background:var(--blue)"></span>פס p_x</span><span><span class="dot" style="background:var(--rose)"></span>פס p_y</span><span><span class="dot" style="background:var(--amber)"></span>אנרגיית פרמי</span></div>
+    <canvas id="cp" width="680" height="520" aria-label="כיסים באזור ברילואן" style="margin-top:12px"></canvas>
     <div class="ctlrow">
       <div class="ctl">
-        <div class="row"><span class="lab" style="margin:0">δ / t</span><input id="dl" type="range" min="0" max="0.4" step="0.005" value="0.15"><output id="dlo"></output></div>
-        <div class="row"><span class="lab" style="margin:0">κ (קשיחות)</span><input id="ka" type="range" min="0.8" max="3" step="0.05" value="1.7"><output id="kao"></output></div>
+        <div class="row"><span class="lab" style="margin:0">(E′ − E_s′) / |t_σ|</span><input id="gap0" type="range" min="1" max="8" step="0.05" value="4"><output id="gap0o"></output></div>
+        <div class="row"><span class="lab" style="margin:0">t_s / |t_σ|</span><input id="ts" type="range" min="0.1" max="1" step="0.01" value="0.5"><output id="tso"></output></div>
+        <div class="row"><span class="lab" style="margin:0">t_π / |t_σ|</span><input id="tpi2" type="range" min="0" max="1" step="0.01" value="0.25"><output id="tpi2o"></output></div>
       </div>
-      <div class="box" id="pinfo"></div>
+      <div class="box" id="oinfo"></div>
     </div>
   </section>
 </div>
@@ -110,30 +117,7 @@ const fmt=(x,d)=>(Math.abs(x)<5e-4?0:x).toFixed(d===undefined?3:d);
 function hex2rgb(h){ h=h.replace("#",""); if(h.length===3) h=h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); }
 function mix(a,b,f){ return a.map((v,i)=>Math.round(v*(1-f)+b[i]*f)); }
 
-/* ---------------- physics ---------------- */
-const S = { tp:0, ne:1, dl:0.15, ka:1.7 };
-function epsSq(kx,ky,tp){ const cx=Math.cos(kx), cy=Math.cos(ky); return -2*(cx+cy)-4*tp*cx*cy; }   // units t, a = 1
-const NS=600;   // DoS sampling grid per direction (one BZ)
-let sqc=null;
-function dosSq(tp){
-  const E=new Float64Array(NS*NS); let lo=1e9, hi=-1e9;
-  for(let i=0;i<NS;i++){ const kx=-PI+TAU*(i+0.31)/NS, cx=Math.cos(kx);
-    for(let j=0;j<NS;j++){ const ky=-PI+TAU*(j+0.53)/NS, cy=Math.cos(ky), e=-2*(cx+cy)-4*tp*cx*cy; E[i*NS+j]=e; if(e<lo) lo=e; if(e>hi) hi=e; } }
-  const nb=160, h=new Float64Array(nb), de=(hi-lo)/nb;
-  for(let i=0;i<E.length;i++){ let b=Math.floor((E[i]-lo)/de); if(b>=nb) b=nb-1; h[b]++; }
-  const g=Array.from(h,v=>2*v/(E.length*de)), c=Array.from(h,(v,i)=>lo+(i+0.5)*de);
-  const sorted=E.slice().sort();
-  return {E:sorted, lo, hi, g, c, tp};
-}
-function fermi(d,ne){ const i=Math.min(d.E.length-1,Math.max(0,Math.round(ne/2*d.E.length)-1)); return d.E[i]; }
-function ellE(dl){ // integral_0^{pi/2} sqrt(cos^2 x + dl^2 sin^2 x) dx (Simpson)
-  const n=400, h=(PI/2)/n; let s=0;
-  for(let i=0;i<=n;i++){ const x=i*h, f=Math.sqrt(Math.cos(x)**2+dl*dl*Math.sin(x)**2); s+=f*(i===0||i===n?1:(i%2?4:2)); }
-  return s*h/3;
-}
-function peierls(dl){ return -(4/PI)*(ellE(dl)-1); }    // E_d - E_0 per atom, both spins, units t
-
-/* marching squares for one level on a grid Z[i][j] (i: x, j: y) */
+/* marching squares for one level on a grid Z[i][j] (i: x, j: y), k from -pi to pi */
 function isoline(ctx,Z,n,level,X,Y){
   const xs=i=>X(-PI+TAU*i/(n-1)), ys=j=>Y(-PI+TAU*j/(n-1));
   ctx.beginPath();
@@ -147,109 +131,158 @@ function isoline(ctx,Z,n,level,X,Y){
   }
   ctx.stroke();
 }
-
-/* ---------------- panel 1: square lattice ---------------- */
-function drawZone(eF){
-  const {ctx,w,h}=setupCanvas($("cz")); ctx.clearRect(0,0,w,h);
-  const sz=Math.min(w,h)-44, ox=(w-sz)/2, oy=(h-sz)/2, X=x=>ox+(x+PI)/TAU*sz, Y=y=>oy+(PI-y)/TAU*sz;
-  const n=161, Z=[]; for(let i=0;i<n;i++){ Z.push([]); for(let j=0;j<n;j++) Z[i].push(epsSq(-PI+TAU*i/(n-1),-PI+TAU*j/(n-1),S.tp)); }
-  // occupied region: opaque mixed colors on integer rects
-  const occ=mix(hex2rgb(css("--soft")),hex2rgb(css("--blue")),0.28), emp=hex2rgb(css("--soft"));
-  const m=120, cell=sz/m;
-  for(let i=0;i<m;i++) for(let j=0;j<m;j++){ const kx=-PI+TAU*(i+0.5)/m, ky=PI-TAU*(j+0.5)/m, c=epsSq(kx,ky,S.tp)<=eF?occ:emp;
-    ctx.fillStyle=`rgb(${c.join(",")})`; const x0=Math.floor(ox+i*cell), y0=Math.floor(oy+j*cell); ctx.fillRect(x0,y0,Math.floor(ox+(i+1)*cell)-x0+1,Math.floor(oy+(j+1)*cell)-y0+1); }
-  ctx.strokeStyle=css("--blue"); ctx.globalAlpha=0.55; ctx.lineWidth=1;
-  for(let L=-5;L<=5;L+=1){ if(Math.abs(L-eF)<1e-9) continue; isoline(ctx,Z,n,L,X,Y); }
-  ctx.globalAlpha=1; ctx.strokeStyle=css("--amber"); ctx.lineWidth=3; isoline(ctx,Z,n,eF,X,Y);
+function gridOf(f,n){ const Z=[]; for(let i=0;i<n;i++){ Z.push([]); for(let j=0;j<n;j++) Z[i].push(f(-PI+TAU*i/(n-1),-PI+TAU*j/(n-1))); } return Z; }
+function zoneFrame(c){
+  const {ctx,w,h}=setupCanvas(c); ctx.clearRect(0,0,w,h);
+  const sz=Math.min(w,h)-44, ox=(w-sz)/2, oy=(h-sz)/2;
+  return {ctx,w,h,sz,ox,oy,X:x=>ox+(x+PI)/TAU*sz,Y:y=>oy+(PI-y)/TAU*sz};
+}
+function zonePoints(F){
+  const {ctx,X,Y,ox,oy,sz}=F;
   ctx.strokeStyle=css("--edge"); ctx.lineWidth=1.6; ctx.strokeRect(ox,oy,sz,sz);
   const dot=(x,y,s,dx,dy)=>{ ctx.fillStyle=css("--fg"); ctx.beginPath(); ctx.arc(X(x),Y(y),3.5,0,TAU); ctx.fill(); label(ctx,s,X(x)+dx,Y(y)+dy,css("--fg"),13); };
-  dot(0,0,"Γ",12,-10); dot(PI,0,"X",-12,-12); dot(0,PI,"X",12,12); dot(-PI,0,"X",12,-12); dot(0,-PI,"X",12,-12); dot(PI,PI,"M",-14,12);
+  dot(0,0,"Γ",12,-10); dot(PI,0,"X",-12,-12); dot(0,PI,"Y",12,12); dot(PI,PI,"M",-14,12);
   label(ctx,"kₓ",ox+sz/2,oy+sz+18,css("--muted"),12); label(ctx,"π/a",ox+sz,oy+sz+18,css("--muted"),11); label(ctx,"−π/a",ox,oy+sz+18,css("--muted"),11);
 }
-function drawDos(d,eF){
+function shade(F,m,fill){   // fill(kx,ky) -> rgb array or null
+  const {ctx,ox,oy,sz}=F, cell=sz/m;
+  for(let i=0;i<m;i++) for(let j=0;j<m;j++){ const kx=-PI+TAU*(i+0.5)/m, ky=PI-TAU*(j+0.5)/m, c=fill(kx,ky); if(!c) continue;
+    ctx.fillStyle=`rgb(${c.join(",")})`; const x0=Math.floor(ox+i*cell), y0=Math.floor(oy+j*cell); ctx.fillRect(x0,y0,Math.floor(ox+(i+1)*cell)-x0+1,Math.floor(oy+(j+1)*cell)-y0+1); }
+}
+
+/* ---------------- panel 1: one band, s or p_x ---------------- */
+const S = { band:"s", tpi:0.25, ne:1 };
+function eps1(kx,ky){ return S.band==="s" ? -2*(Math.cos(kx)+Math.cos(ky)) : 2*Math.cos(kx)-2*S.tpi*Math.cos(ky); }
+const NS=600;
+let dcache=null;
+function dos1(){
+  const E=new Float64Array(NS*NS); let lo=1e9, hi=-1e9;
+  for(let j=0;j<NS;j++){ const ky=-PI+TAU*(j+0.53)/NS, sh=(0.31+0.6180339887*j)%1;   // shifted rows: every k_x value distinct
+    for(let i=0;i<NS;i++){ const kx=-PI+TAU*(i+sh)/NS, e=eps1(kx,ky); E[i*NS+j]=e; if(e<lo) lo=e; if(e>hi) hi=e; } }
+  const nb=160, h=new Float64Array(nb), de=(hi-lo)/nb;
+  for(let i=0;i<E.length;i++){ let b=Math.floor((E[i]-lo)/de); if(b>=nb) b=nb-1; h[b]++; }
+  const g=Array.from(h,v=>2*v/(E.length*de)), c=Array.from(h,(v,i)=>lo+(i+0.5)*de);
+  return {E:E.slice().sort(), lo, hi, g, c, key:S.band+":"+S.tpi};
+}
+function fermi(d,ne){ const i=Math.min(d.E.length-1,Math.max(0,Math.round(ne/2*d.E.length)-1)); return d.E[i]; }
+function specials(){   // band edges and saddle energies of the selected band
+  if(S.band==="s") return {bot:{e:-4,at:"Γ"}, top:{e:4,at:"M"}, sad:[{e:0,at:"X, Y"}]};
+  const t=S.tpi; return {bot:{e:-2*(1+t),at:"X"}, top:{e:2*(1+t),at:"Y"}, sad:[{e:-2*(1-t),at:"M"},{e:2*(1-t),at:"Γ"}]};
+}
+function drawZone1(eF){
+  const F=zoneFrame($("cz")), {ctx,X,Y}=F;
+  const Z=gridOf(eps1,161);
+  const occ=mix(hex2rgb(css("--soft")),hex2rgb(css("--blue")),0.28);
+  shade(F,120,(kx,ky)=>eps1(kx,ky)<=eF?occ:null);
+  const sp=specials(), lo=sp.bot.e, hi=sp.top.e;
+  ctx.strokeStyle=css("--blue"); ctx.globalAlpha=0.55; ctx.lineWidth=1;
+  for(let q=1;q<=9;q++){ const L=lo+(hi-lo)*q/10; if(Math.abs(L-eF)<1e-9) continue; isoline(ctx,Z,161,L,X,Y); }
+  ctx.globalAlpha=1; ctx.strokeStyle=css("--amber"); ctx.lineWidth=3; isoline(ctx,Z,161,eF,X,Y);
+  zonePoints(F);
+}
+function drawDos1(d,eF){
   const {ctx,w,h}=setupCanvas($("cg")); ctx.clearRect(0,0,w,h);
-  const L=46,R=14,T=12,B=34, e0=-5.8, e1=5.8, gmax=0.75, X=e=>L+(e-e0)/(e1-e0)*(w-L-R), Y=g=>h-B-Math.min(g,gmax)/gmax*(h-T-B);
+  const L=46,R=14,T=12,B=34, e0=-4.6, e1=4.6, gmax=0.8, X=e=>L+(e-e0)/(e1-e0)*(w-L-R), Y=g=>h-B-Math.min(g,gmax)/gmax*(h-T-B);
   ctx.strokeStyle=css("--line"); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,h-B); ctx.lineTo(w-R,h-B); ctx.stroke();
   for(let e=-4;e<=4;e+=2) label(ctx,String(e),X(e),h-B+14,css("--muted"),11);
-  label(ctx,"(ε − ε₀)/t",w-R-40,h-B+28,css("--muted"),11);
-  for(let g=0;g<=0.6;g+=0.2) label(ctx,g.toFixed(1),L-8,Y(g),css("--muted"),11,"right");
-  // occupied fill
+  label(ctx,S.band==="s"?"(ε − ε₀)/t":"(ε − E′)/|t_σ|",w-R-48,h-B+28,css("--muted"),11);
+  for(let g=0;g<=0.8;g+=0.2) label(ctx,g.toFixed(1),L-8,Y(g),css("--muted"),11,"right");
   ctx.fillStyle=css("--blue"); ctx.globalAlpha=0.18; ctx.beginPath(); ctx.moveTo(X(d.c[0]),Y(0));
   for(let i=0;i<d.c.length&&d.c[i]<=eF;i++) ctx.lineTo(X(d.c[i]),Y(d.g[i]));
   ctx.lineTo(X(Math.min(eF,d.hi)),Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
-  ctx.strokeStyle=css("--blue"); ctx.lineWidth=2.2; ctx.beginPath(); d.c.forEach((e,i)=>{ const x=X(e), y=Y(d.g[i]); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
-  const eX=4*S.tp;
-  ctx.strokeStyle=css("--muted"); ctx.setLineDash([3,4]); ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X(eX),T); ctx.lineTo(X(eX),h-B); ctx.stroke(); ctx.setLineDash([]);
-  label(ctx,"ε(X)",X(eX)+22,h-B-10,css("--muted"),11);
+  ctx.strokeStyle=css("--blue"); ctx.lineWidth=2.2; ctx.beginPath();
+  ctx.moveTo(X(d.lo),Y(0)); d.c.forEach((e,i)=>ctx.lineTo(X(e),Y(d.g[i]))); ctx.lineTo(X(d.hi),Y(0)); ctx.stroke();
+  specials().sad.forEach((s,i)=>{ ctx.strokeStyle=css("--muted"); ctx.setLineDash([3,4]); ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X(s.e),T); ctx.lineTo(X(s.e),h-B); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx,s.at,X(s.e)+(i?16:-16),h-B-10,css("--muted"),11); });
   ctx.strokeStyle=css("--amber"); ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(X(eF),T); ctx.lineTo(X(eF),h-B); ctx.stroke();
   label(ctx,"ε_F",X(eF)-18,T+24,css("--amber"),12);
-  label(ctx,"g [1/t per atom]",L+58,T+4,css("--muted"),11);
+  label(ctx,S.band==="s"?"g [1/t per atom]":"g [1/|t_σ| per atom]",L+62,T+4,css("--muted"),11);
 }
-function drawSquare(recompute){
-  if(recompute||!sqc||sqc.tp!==S.tp) sqc=dosSq(S.tp);
-  const eF=fermi(sqc,S.ne);
-  drawZone(eF); drawDos(sqc,eF);
-  let gF=0; for(let i=0;i<sqc.c.length;i++) if(Math.abs(sqc.c[i]-eF)<=(sqc.c[1]-sqc.c[0])/2) gF=sqc.g[i];
+function gAt(d,e){ const de=d.c[1]-d.c[0]; for(let i=0;i<d.c.length;i++) if(Math.abs(d.c[i]-e)<=de/2) return d.g[i]; return 0; }
+function read1(){
+  if(!dcache||dcache.key!==S.band+":"+S.tpi) dcache=dos1();
+  const eF=fermi(dcache,S.ne), sp=specials();
+  const step = S.band==="px" ? (S.tpi>0 ? 1/(2*PI*Math.sqrt(S.tpi)) : Infinity) : 1/(2*PI);
+  return {eF, gF:gAt(dcache,eF), bot:sp.bot, top:sp.top, sad:sp.sad, step};
+}
+function drawPanel1(){
+  const r=read1();
+  drawZone1(r.eF); drawDos1(dcache,r.eF);
+  const u=S.band==="s"?"t":"|t_σ|";
+  const sad=r.sad.map(s=>`<span class="num">ε(${s.at}) = ${fmt(s.e,2)} ${u}</span>`).join(", ");
+  const stepTxt = isFinite(r.step) ? `<span class="num">${fmt(r.step,3)} / ${u}</span> לאטום` : `אין מדרגה: עם <span class="num">t_π = 0</span> הפס הוא פס של שרשרות, וצפיפות המצבים מתבדרת בקצוות`;
   $("sinfo").innerHTML=`<h3>הפס והמילוי</h3>
-  <p>תחתית הפס (Γ): <span class="num">${fmt(-4-4*S.tp,2)} t</span>, פסגת הפס (M): <span class="num">${fmt(4-4*S.tp,2)} t</span></p>
-  <p>נקודות האוכף X: <span class="num">ε(X) = ${fmt(4*S.tp,2)} t</span></p>
-  <p>אנרגיית פרמי: <span class="num">ε_F = ${fmt(eF,3)} t</span></p><p>צפיפות המצבים בה: <span class="num">g(ε_F) ≈ ${fmt(gF,2)} / t</span> לאטום</p>`;
+  <p>תחתית הפס (${r.bot.at}): <span class="num">${fmt(r.bot.e,2)} ${u}</span>, פסגת הפס (${r.top.at}): <span class="num">${fmt(r.top.e,2)} ${u}</span></p>
+  <p>נקודות אוכף: ${sad}</p>
+  <p>צפיפות המצבים מעט מעל התחתית: ${stepTxt}</p>
+  <p>אנרגיית פרמי: <span class="num">ε_F = ${fmt(r.eF,3)} ${u}</span>; צפיפות המצבים בה: <span class="num">g(ε_F) ≈ ${fmt(r.gF,2)} / ${u}</span> לאטום</p>`;
+  $("tpio").textContent=S.tpi.toFixed(2); $("neo").textContent=S.ne.toFixed(2);
+  $("tpi").disabled = S.band==="s";
+  document.querySelectorAll("#bandseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===S.band)));
 }
 
-/* ---------------- panel 2: Peierls ---------------- */
-let pc=null;
-function peierlsCurve(){ const ds=[]; for(let i=0;i<=160;i++) ds.push(0.4*i/160); pc={ds, el:ds.map(d=>d>0?peierls(d):0)}; }
-function drawPBands(){
-  const {ctx,w,h}=setupCanvas($("cp")); ctx.clearRect(0,0,w,h);
-  const L=46,R=14,T=12,B=34, X=k=>L+(k+PI/2)/PI*(w-L-R), Y=e=>h-B-(e+2.4)/4.8*(h-T-B);
-  ctx.strokeStyle=css("--line"); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,h-B); ctx.lineTo(w-R,h-B); ctx.stroke();
-  [[-PI/2,"−π/2a"],[0,"0"],[PI/2,"π/2a"]].forEach(([k,s])=>label(ctx,s,X(k),h-B+14,css("--muted"),11));
-  for(let e=-2;e<=2;e+=1) label(ctx,String(e),L-8,Y(e),css("--muted"),11,"right");
-  const N=300, ks=[]; for(let i=0;i<=N;i++) ks.push(-PI/2+PI*i/N);
-  const ep=ks.map(k=>2*Math.sqrt(Math.cos(k)**2+S.dl*S.dl*Math.sin(k)**2));
-  ctx.fillStyle=css("--blue"); ctx.globalAlpha=0.16; ctx.beginPath(); ctx.moveTo(X(ks[0]),Y(-2.4)); ks.forEach((k,i)=>ctx.lineTo(X(k),Y(-ep[i]))); ctx.lineTo(X(ks[N]),Y(-2.4)); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
-  ctx.strokeStyle=css("--muted"); ctx.lineWidth=1.3; ctx.setLineDash([2,3]);
-  [1,-1].forEach(s=>{ ctx.beginPath(); ks.forEach((k,i)=>{ const y=Y(s*2*Math.abs(Math.cos(k))); i?ctx.lineTo(X(k),y):ctx.moveTo(X(k),y); }); ctx.stroke(); }); ctx.setLineDash([]);
-  ctx.strokeStyle=css("--blue"); ctx.lineWidth=2.4;
-  [1,-1].forEach(s=>{ ctx.beginPath(); ks.forEach((k,i)=>{ const y=Y(s*ep[i]); i?ctx.lineTo(X(k),y):ctx.moveTo(X(k),y); }); ctx.stroke(); });
-  label(ctx,"(ε − ε₀)/t",L+34,T+4,css("--muted"),11);
+/* ---------------- panel 2: s and p bands, two electrons per atom ---------------- */
+const P = { gap0:4, ts:0.5, tpi:0.25 };
+const es2=(kx,ky)=>-P.gap0-2*P.ts*(Math.cos(kx)+Math.cos(ky));
+const ex2=(kx,ky)=>2*Math.cos(kx)-2*P.tpi*Math.cos(ky);
+const ey2=(kx,ky)=>2*Math.cos(ky)-2*P.tpi*Math.cos(kx);
+const N2=240;
+function read2(){
+  const n=N2*N2, Es=new Float64Array(n), Ep=new Float64Array(2*n);
+  for(let i=0;i<N2;i++){ const kx=-PI+TAU*(i+0.31)/N2;
+    for(let j=0;j<N2;j++){ const ky=-PI+TAU*(j+0.53)/N2, q=i*N2+j; Es[q]=es2(kx,ky); Ep[2*q]=ex2(kx,ky); Ep[2*q+1]=ey2(kx,ky); } }
+  const smax=-P.gap0+4*P.ts, pmin=-2*(1+P.tpi), overlap=smax-pmin;
+  let eF;
+  if(overlap<=0) eF=0.5*(smax+pmin);
+  else { const all=new Float64Array(3*n); all.set(Es); all.set(Ep,n); all.sort(); eF=0.5*(all[n-1]+all[n]); }
+  let nh=0, ne=0; for(let q=0;q<n;q++) if(Es[q]>eF) nh++; for(let q=0;q<2*n;q++) if(Ep[q]<eF) ne++;
+  return {smax, pmin, overlap, eF, nh:2*nh/n, ne:2*ne/n, metal:overlap>0};
 }
-function drawPEnergy(){
-  if(!pc) peierlsCurve();
-  const {ctx,w,h}=setupCanvas($("ce")); ctx.clearRect(0,0,w,h);
-  const L=58,R=14,T=12,B=34, ymax=0.03, X=d=>L+d/0.4*(w-L-R), Y=e=>h-B-(e+ymax)/(2*ymax)*(h-T-B);
+function drawBands2(r){
+  const {ctx,w,h}=setupCanvas($("cb")); ctx.clearRect(0,0,w,h);
+  const L=46,R=14,T=14,B=30;
+  const seg=[PI,PI,PI*Math.SQRT2], tot=seg[0]+seg[1]+seg[2];
+  const path=s=>{ if(s<=seg[0]) return [s,0]; s-=seg[0]; if(s<=seg[1]) return [PI,s]; s-=seg[1]; const f=1-s/seg[2]; return [PI*f,PI*f]; };
+  const lo=Math.min(-P.gap0-4*P.ts,-2-2*P.tpi)-0.4, hi=2+2*P.tpi+0.4;
+  const X=s=>L+s/tot*(w-L-R), Y=e=>T+(hi-e)/(hi-lo)*(h-T-B);
   ctx.strokeStyle=css("--line"); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,h-B); ctx.lineTo(w-R,h-B); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(L,Y(0)); ctx.lineTo(w-R,Y(0)); ctx.stroke();
-  for(let d=0;d<=0.4001;d+=0.1) label(ctx,d.toFixed(1),X(d),h-B+14,css("--muted"),11);
-  label(ctx,"δ/t",w-R-14,h-B+28,css("--muted"),11);
-  for(let e=-0.03;e<=0.0301;e+=0.01) label(ctx,e.toFixed(2),L-8,Y(e),css("--muted"),11,"right");
-  const el=pc.el, la=pc.ds.map(d=>S.ka*d*d), tot=el.map((v,i)=>v+la[i]);
-  const line=(arr,col,dash,lw)=>{ ctx.strokeStyle=col; ctx.setLineDash(dash); ctx.lineWidth=lw; ctx.beginPath(); pc.ds.forEach((d,i)=>{ const y=Y(arr[i]); i?ctx.lineTo(X(d),y):ctx.moveTo(X(d),y); }); ctx.stroke(); ctx.setLineDash([]); };
-  ctx.save(); ctx.beginPath(); ctx.rect(L,T,w-L-R,h-T-B); ctx.clip();
-  line(el,css("--blue"),[],2.2); line(la,css("--amber"),[6,4],1.8); line(tot,css("--teal"),[9,3,2,3],2.4); ctx.restore();
-  let im=0; tot.forEach((v,i)=>{ if(v<tot[im]) im=i; });
-  ctx.fillStyle=css("--teal"); ctx.beginPath(); ctx.arc(X(pc.ds[im]),Y(tot[im]),4.5,0,TAU); ctx.fill();
-  ctx.strokeStyle=css("--fg"); ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(X(S.dl),T); ctx.lineTo(X(S.dl),h-B); ctx.stroke(); ctx.setLineDash([]);
-  const lg=[["אלקטרונים",css("--blue")],["סריג",css("--amber")],["סך הכל",css("--teal")]];
-  ctx.font="500 12px "+css("--f-body"); ctx.direction="rtl"; ctx.textAlign="right"; ctx.textBaseline="middle";
-  lg.forEach(([s,c],i)=>{ const y=T+10+i*17; ctx.fillStyle=c; ctx.fillRect(w-R-14,y-2,12,4); ctx.fillStyle=css("--fg"); ctx.fillText(s,w-R-20,y); });
-  return {dstar:pc.ds[im], emin:tot[im]};
+  [0,seg[0],seg[0]+seg[1],tot].forEach((s,i)=>{ ctx.strokeStyle=css("--line"); ctx.beginPath(); ctx.moveTo(X(s),T); ctx.lineTo(X(s),h-B); ctx.stroke(); label(ctx,["Γ","X","M","Γ"][i],X(s),h-B+14,css("--fg"),12); });
+  for(let e=Math.ceil(lo);e<=Math.floor(hi);e+=2) label(ctx,String(e),L-8,Y(e),css("--muted"),11,"right");
+  label(ctx,"(ε − E′)/|t_σ|",L+48,T+2,css("--muted"),11);
+  const curve=(f,col,dash)=>{ ctx.strokeStyle=css(col); ctx.lineWidth=2.4; ctx.setLineDash(dash); ctx.beginPath();
+    for(let q=0;q<=300;q++){ const s=tot*q/300, k=path(s), x=X(s), y=Y(f(k[0],k[1])); q?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); ctx.setLineDash([]); };
+  curve(es2,"--teal",[8,3,2,3]); curve(ex2,"--blue",[]); curve(ey2,"--rose",[7,4]);
+  ctx.strokeStyle=css("--amber"); ctx.lineWidth=2; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(L,Y(r.eF)); ctx.lineTo(w-R,Y(r.eF)); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx,"ε_F",w-R-18,Y(r.eF)-10,css("--amber"),12);
 }
-function drawPeierls(){
-  drawPBands(); const m=drawPEnergy();
-  const e=S.dl>0?peierls(S.dl):0;
-  $("pinfo").innerHTML=`<h3>הפער והאנרגיה</h3>
-  <p>הפער בקצה האזור: <span class="num">4δ = ${fmt(4*S.dl,3)} t</span></p>
-  <p>שינוי האנרגיה של האלקטרונים: <span class="num">${fmt(e,4)} t</span> לאטום</p>
-  <p>המינימום של האנרגיה הכוללת: <span class="num">δ* = ${fmt(m.dstar,3)} t</span>, פער <span class="num">${fmt(4*m.dstar,3)} t</span></p>`;
+function drawPockets2(r){
+  const F=zoneFrame($("cp")), {ctx,X,Y}=F;
+  const soft=hex2rgb(css("--soft")), cs=mix(soft,hex2rgb(css("--teal")),0.32), cx=mix(soft,hex2rgb(css("--blue")),0.30), cy=mix(soft,hex2rgb(css("--rose")),0.30), cxy=mix(cx,hex2rgb(css("--rose")),0.30);
+  shade(F,150,(kx,ky)=>{ const a=ex2(kx,ky)<r.eF, b=ey2(kx,ky)<r.eF;
+    if(a&&b) return cxy; if(a) return cx; if(b) return cy; return es2(kx,ky)>r.eF?cs:null; });
+  const n=161;
+  [[es2,"--teal",[8,3,2,3]],[ex2,"--blue",[]],[ey2,"--rose",[7,4]]].forEach(([f,col,dash])=>{ ctx.strokeStyle=css(col); ctx.lineWidth=2.4; ctx.setLineDash(dash); isoline(ctx,gridOf(f,n),n,r.eF,X,Y); ctx.setLineDash([]); });
+  zonePoints(F);
+}
+function drawPanel2(){
+  const r=read2(); drawBands2(r); drawPockets2(r);
+  const state = r.metal
+    ? `<p>הפסים חופפים ב-<span class="num">${fmt(r.overlap,2)} |t_σ|</span>. אנרגיית פרמי <span class="num">ε_F = ${fmt(r.eF,3)} |t_σ|</span>.</p>
+       <p>מצבים ריקים בפס s: <span class="num">${fmt(r.nh,3)}</span> לאטום; מצבים מאוכלסים בפסי p: <span class="num">${fmt(r.ne,3)}</span> לאטום.</p><p><b>מוליך</b></p>`
+    : `<p>פער בין הפסים: <span class="num">E_g = ${fmt(-r.overlap,2)} |t_σ|</span>. שני האלקטרונים ממלאים את פס s.</p><p><b>מבודד</b></p>`;
+  $("oinfo").innerHTML=`<h3>קצוות הפסים</h3>
+  <p>השיא של פס s (M): <span class="num">${fmt(r.smax,2)} |t_σ|</span></p>
+  <p>המינימום של פסי p (X, Y): <span class="num">${fmt(r.pmin,2)} |t_σ|</span></p>${state}`;
+  $("gap0o").textContent=P.gap0.toFixed(2); $("tso").textContent=P.ts.toFixed(2); $("tpi2o").textContent=P.tpi.toFixed(2);
 }
 
-function drawAll(recompute){ $("tpo").textContent=S.tp.toFixed(2); $("neo").textContent=S.ne.toFixed(2); $("dlo").textContent=S.dl.toFixed(3); $("kao").textContent=S.ka.toFixed(2); drawSquare(recompute); drawPeierls(); }
-let tmr=null;
-$("tp").addEventListener("input",e=>{ S.tp=+e.target.value; $("tpo").textContent=S.tp.toFixed(2); clearTimeout(tmr); tmr=setTimeout(()=>drawSquare(true),40); });
-$("ne").addEventListener("input",e=>{ S.ne=+e.target.value; $("neo").textContent=S.ne.toFixed(2); drawSquare(false); });
-$("dl").addEventListener("input",e=>{ S.dl=+e.target.value; $("dlo").textContent=S.dl.toFixed(3); drawPeierls(); });
-$("ka").addEventListener("input",e=>{ S.ka=+e.target.value; $("kao").textContent=S.ka.toFixed(2); drawPeierls(); });
+function drawAll(){ drawPanel1(); drawPanel2(); }
+document.querySelectorAll("#bandseg button").forEach(b=>b.addEventListener("click",()=>{ S.band=b.dataset.b; drawPanel1(); }));
+$("tpi").addEventListener("input",e=>{ S.tpi=+e.target.value; drawPanel1(); });
+$("ne").addEventListener("input",e=>{ S.ne=+e.target.value; drawPanel1(); });
+$("gap0").addEventListener("input",e=>{ P.gap0=+e.target.value; drawPanel2(); });
+$("ts").addEventListener("input",e=>{ P.ts=+e.target.value; drawPanel2(); });
+$("tpi2").addEventListener("input",e=>{ P.tpi=+e.target.value; drawPanel2(); });
 
 function fitFrame(){ try{ const fe=window.frameElement; if(!fe) return;
   const pd=fe.ownerDocument, hh=Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)+48;
@@ -257,13 +290,12 @@ function fitFrame(){ try{ const fe=window.frameElement; if(!fe) return;
   st.textContent=`article div:has(> iframe[src*="/viz/"]){display:block!important;width:100%!important;padding-bottom:0!important;height:${hh}px!important}
 article iframe[src*="/viz/"]{position:absolute;inset:0;width:100%;height:100%;border:0}`;
 }catch(e){} }
-let rt=null; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ drawAll(false); fitFrame(); },60); });
+let rt=null; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ drawAll(); fitFrame(); },60); });
 window.addEventListener("load",fitFrame);
 if(window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.querySelector(".wrap"));
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawAll(false));
-$("tp").value=S.tp; $("ne").value=S.ne; $("dl").value=S.dl; $("ka").value=S.ka;
-drawAll(true); fitFrame();
-window.__tb = { S, epsSq, dosSq, fermi, peierls, drawAll };
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawAll());
+drawAll(); fitFrame();
+window.__tb = { S, P, read1, read2, drawAll, set:(k,v)=>{ if(k==="tpi2") P.tpi=v; else if(k in S) S[k]=v; else P[k]=v; drawAll(); } };
 })();
 </script>
 </body>

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מסלולים בשדה מגנטי וים פרמי</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Course palette (same as site.css): ink, blue, teal, amber. */
+:root{
+  --bg:#f5f7fb; --panel:#ffffff; --fg:#12294d; --muted:#53627a; --line:#d6dde8; --soft:#eef3fb;
+  --blue:#2563eb; --teal:#0f9d8a; --amber:#f08a24; --rose:#d6455b; --edge:#12294d;
+  --f-body:"Heebo","Segoe UI",Arial,sans-serif; --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+:root.dark{
+  --bg:#0e141c; --panel:#151d28; --fg:#e8eefc; --muted:#9aa8bc; --line:#2a3646; --soft:#1b2534;
+  --blue:#6aa1ff; --teal:#2dd4bf; --amber:#f6a14a; --rose:#f07a8c; --edge:#c9d6ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body{padding:14px max(14px,env(safe-area-inset-left)) 28px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:25px;font-weight:800;line-height:1.25}
+.lede{margin:4px 0 0;color:var(--muted);max-width:78ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(18,41,77,.06)}
+.card>h2{margin:0 0 4px;font-size:18px;font-weight:700;border-right:5px solid var(--amber);padding-right:.6rem}
+.card>p.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--soft);touch-action:none}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px}
+.ctl{display:flex;flex-direction:column;gap:12px}
+.lab{font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:10px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--blue);direction:ltr}
+input:focus-visible,button.act:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.box{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.box h3{margin:0 0 6px;font-size:14px;font-weight:700}
+.box p{margin:3px 0}
+.num{font-family:var(--f-num);direction:ltr;unicode-bidi:isolate;font-size:13px;white-space:nowrap}
+output{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:left}
+.ctlrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin-top:12px}
+@media (max-width:760px){.ctlrow{grid-template-columns:minmax(0,1fr)}}
+button.act{font:inherit;font-size:14px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:5px 14px;cursor:pointer;align-self:flex-start}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>דינמיקה סמי-קלאסית: מסלולים בשדה מגנטי וים פרמי</h1>
+    <p class="lede">פס של קשירה הדוקה בסריג ריבועי, <span class="num">ε(k) = −2t(cos kₓa + cos k_ya) − 4t′ cos kₓa cos k_ya</span>, עם איבר מעבר <span class="num">t′</span> לשכנים באלכסון. האנרגיות נמדדות מ-<span class="num">ε₀</span> וביחידות של <span class="num">t</span>. אין צורך להריץ דבר.</p>
+  </header>
+
+  <section class="card">
+    <h2>מסלולים בשדה מגנטי</h2>
+    <p class="sub">שדה מגנטי <span class="num">H</span> ניצב למישור. הנקודה <span class="num">k</span> נעה לאורך הקו שווה האנרגיה בקצב שפרופורציוני ל-<span class="num">|∇ε|</span>, ובמרחב הממשי המסלול הוא אותו קו, מסובב ב-90°. כחול: מסלול נגד כיוון השעון; כתום: עם כיוון השעון. החלון במרחב התנע ממורכז בנקודה שהמסלול מקיף.</p>
+    <div class="pair">
+      <div><canvas id="ck" width="520" height="520" aria-label="מסלול במרחב התנע"></canvas><div class="cap">מרחב התנע</div></div>
+      <div><canvas id="cr" width="520" height="520" aria-label="מסלול במרחב הממשי"></canvas><div class="cap">מרחב ממשי</div></div>
+    </div>
+    <div class="ctlrow">
+      <div class="ctl">
+        <div class="row"><span class="lab" style="margin:0">אנרגיה ε / t</span><input id="en" type="range" min="-3.95" max="3.95" step="0.01" value="-2"><output id="eno"></output></div>
+        <div class="row"><span class="lab" style="margin:0">t′ / t</span><input id="tp" type="range" min="-0.3" max="0.3" step="0.01" value="0"><output id="tpo"></output></div>
+        <button class="act" id="play" type="button">עצירה</button>
+      </div>
+      <div class="box" id="oinfo"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>ים פרמי בשדה חשמלי</h2>
+    <p class="sub">שדה חשמלי בכיוון <span class="num">+x</span> מזיז את ים פרמי כולו ב-<span class="num">δk = −eEτ/ħ</span>, כאן בסריג הריבועי עם <span class="num">t′ = 0</span>. הקו המקווקו הוא משטח פרמי בשיווי משקל. החלון ממורכז ב-<span class="num">Γ</span> כשהפס מאוכלס עד חציו, וב-<span class="num">M</span> כשהוא מאוכלס יותר.</p>
+    <canvas id="cf" width="680" height="520" aria-label="ים פרמי מוזז"></canvas>
+    <div class="legend">
+      <span><span class="sw" id="swo"></span>מאוכלס בשני המצבים</span>
+      <span><span class="sw" id="swg"></span>התאכלס</span>
+      <span><span class="sw" id="swl"></span>התרוקן</span>
+      <span><span class="sw" id="swe"></span>ריק</span>
+    </div>
+    <div class="ctlrow">
+      <div class="ctl">
+        <div class="row"><span class="lab" style="margin:0">אלקטרונים לאטום</span><input id="ne" type="range" min="0.05" max="2" step="0.05" value="0.3"><output id="neo"></output></div>
+        <div class="row"><span class="lab" style="margin:0">הזזה eEτa/πħ</span><input id="sh" type="range" min="0" max="0.3" step="0.01" value="0.15"><output id="sho"></output></div>
+      </div>
+      <div class="box" id="finfo"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const PI = Math.PI, TAU = 2*Math.PI;
+function applyTheme(){
+  let dark=false;
+  try{ const p=window.parent&&window.parent!==window?window.parent.document.documentElement:null; if(p) dark=p.classList.contains("dark"); else throw 0; }
+  catch(e){ dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches; }
+  document.documentElement.classList.toggle("dark",dark);
+}
+applyTheme();
+try{ if(window.parent!==window) new MutationObserver(()=>{applyTheme(); drawAll();}).observe(window.parent.document.documentElement,{attributes:true,attributeFilter:["class"]}); }catch(e){}
+if(window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{applyTheme(); drawAll();});
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function setupCanvas(c){
+  const dpr=Math.min(window.devicePixelRatio||1,2), w=c.clientWidth||c.width, ratio=c.dataset.r?+c.dataset.r:c.height/c.width;
+  c.dataset.r=ratio; const W=Math.round(w*dpr), H=Math.round(w*ratio*dpr);
+  if(c.width!==W||c.height!==H){ c.width=W; c.height=H; }
+  const ctx=c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h:w*ratio};
+}
+function label(ctx,t,x,y,col,size,align){ ctx.font=`500 ${size||12}px `+css("--f-num"); ctx.fillStyle=col; ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.direction="ltr"; ctx.fillText(t,x,y); }
+function hex2rgb(h){ h=h.replace("#",""); if(h.length===3) h=h.split("").map(c=>c+c).join(""); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); }
+function mix(a,b,f){ return a.map((v,i)=>Math.round(v*(1-f)+b[i]*f)); }
+const fmt=(x,d)=>(Math.abs(x)<5e-4?0:x).toFixed(d===undefined?2:d).replace("-","−");
+
+/* ---------------- band ---------------- */
+const S = { E:-2, tp:0, ne:0.3, sh:0.15, playing:true };
+function eps(kx,ky,tp){ const cx=Math.cos(kx), cy=Math.cos(ky); return -2*(cx+cy)-4*tp*cx*cy; }
+function grad(kx,ky,tp){ const sx=Math.sin(kx), sy=Math.sin(ky), cx=Math.cos(kx), cy=Math.cos(ky);
+  return [2*sx+4*tp*sx*cy, 2*sy+4*tp*cx*sy]; }
+const eBot=tp=>-4-4*tp, eTop=tp=>4-4*tp, eX=tp=>4*tp;
+
+/* ---------------- panel 1: orbit ---------------- */
+let orb=null;   // {pts:[[kx,ky]], ts:[t], T, center:[cx,cy], ccw}
+function startPoint(E,tp){ // bisection along Gamma -> M (eps is monotonic there for |tp| < 1/2)
+  let lo=0, hi=PI; for(let i=0;i<60;i++){ const m=0.5*(lo+hi); if(eps(m,m,tp)<E) lo=m; else hi=m; } return [lo,lo]; }
+function traceOrbit(E,tp){
+  const k0=startPoint(E,tp), ds=0.01; let k=k0.slice(), s=0, t=0; const pts=[k0.slice()], ts=[0];
+  const f=q=>{ const g=grad(q[0],q[1],tp), n=Math.hypot(g[0],g[1]); return [-g[1]/n, g[0]/n]; };
+  while(s<60){
+    const a1=f(k), a2=f([k[0]+0.5*ds*a1[0],k[1]+0.5*ds*a1[1]]), a3=f([k[0]+0.5*ds*a2[0],k[1]+0.5*ds*a2[1]]), a4=f([k[0]+ds*a3[0],k[1]+ds*a3[1]]);
+    let kn=[k[0]+ds*(a1[0]+2*a2[0]+2*a3[0]+a4[0])/6, k[1]+ds*(a1[1]+2*a2[1]+2*a3[1]+a4[1])/6];
+    const g=grad(kn[0],kn[1],tp), gg=g[0]*g[0]+g[1]*g[1], de=eps(kn[0],kn[1],tp)-E;
+    kn=[kn[0]-de*g[0]/gg, kn[1]-de*g[1]/gg];
+    const g0=grad(k[0],k[1],tp);
+    t+=0.5*ds*(1/Math.hypot(g0[0],g0[1])+1/Math.sqrt(gg)); s+=ds; k=kn; pts.push(k.slice()); ts.push(t);
+    if(s>20*ds && Math.hypot(k[0]-k0[0],k[1]-k0[1])<0.6*ds) break;
+  }
+  let A=0; for(let i=0;i<pts.length-1;i++) A+=pts[i][0]*pts[i+1][1]-pts[i+1][0]*pts[i][1];
+  const center = E<eX(tp) ? [0,0] : [PI,PI];
+  return {pts, ts, T:t, center, ccw:A>0, E, tp};
+}
+let phase=0, last=null;
+let bgK=null, bgKey="";
+function drawK(){
+  const {ctx,w,h}=setupCanvas($("ck"));
+  const c=orb.center, sz=Math.min(w,h)-36, ox=(w-sz)/2, oy=(h-sz)/2;
+  const X=x=>ox+(x-c[0]+PI)/TAU*sz, Y=y=>oy+(c[1]+PI-y)/TAU*sz;
+  const cv=$("ck"), key=[orb.E,orb.tp,cv.width,cv.height,document.documentElement.className].join("|");
+  if(key!==bgKey){ bgKey=key; bgK=document.createElement("canvas"); bgK.width=cv.width; bgK.height=cv.height;
+    const b=bgK.getContext("2d"); b.setTransform(cv.width/w,0,0,cv.height/h,0,0); drawKbg(b,w,h,c,X,Y); }
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(bgK,0,0);
+  ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0);
+  const col=orb.ccw?css("--blue"):css("--amber");
+  const p=posAt(phase); ctx.fillStyle=col; ctx.strokeStyle=css("--panel"); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(X(p[0]),Y(p[1]),7,0,TAU); ctx.fill(); ctx.stroke();
+}
+function drawKbg(ctx,w,h,c,X,Y){
+  // background contours by marching squares
+  const n=121, Z=[]; for(let i=0;i<n;i++){ Z.push([]); for(let j=0;j<n;j++) Z[i].push(eps(c[0]-PI+TAU*i/(n-1), c[1]-PI+TAU*j/(n-1), S.tp)); }
+  const iso=(level)=>{ ctx.beginPath();
+    for(let i=0;i<n-1;i++) for(let j=0;j<n-1;j++){
+      const v=[Z[i][j]-level,Z[i+1][j]-level,Z[i+1][j+1]-level,Z[i][j+1]-level], P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]], pts=[];
+      for(let e=0;e<4;e++){ const p=v[e], q=v[(e+1)%4]; if((p<0)!==(q<0)){ const fr=p/(p-q), A=P[e], B=P[(e+1)%4];
+        pts.push([A[0]+fr*(B[0]-A[0]), A[1]+fr*(B[1]-A[1])]); } }
+      const toXY=pp=>[X(c[0]-PI+TAU*pp[0]/(n-1)), Y(c[1]-PI+TAU*pp[1]/(n-1))];
+      for(let m=0;m+1<pts.length;m+=2){ const a=toXY(pts[m]), b=toXY(pts[m+1]); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+    } ctx.stroke(); };
+  ctx.strokeStyle=css("--line"); ctx.lineWidth=1;
+  for(let L=-3.5;L<=3.6;L+=1) iso(L);
+  ctx.strokeStyle=css("--muted"); ctx.setLineDash([5,4]); ctx.lineWidth=1.3; iso(eX(S.tp)+1e-6); ctx.setLineDash([]);
+  // first Brillouin zone edges inside the window
+  ctx.strokeStyle=css("--edge"); ctx.lineWidth=1.2; ctx.globalAlpha=0.5;
+  [-PI,PI,3*PI].forEach(v=>{ ctx.beginPath(); ctx.moveTo(X(v),Y(c[1]-PI)); ctx.lineTo(X(v),Y(c[1]+PI)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(c[0]-PI),Y(v)); ctx.lineTo(X(c[0]+PI),Y(v)); ctx.stroke(); });
+  ctx.globalAlpha=1;
+  const col=orb.ccw?css("--blue"):css("--amber");
+  ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); orb.pts.forEach((p,i)=>{ i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])); }); ctx.stroke();
+  const dot=(x,y,s,dx,dy)=>{ ctx.fillStyle=css("--fg"); ctx.beginPath(); ctx.arc(X(x),Y(y),3.2,0,TAU); ctx.fill(); label(ctx,s,X(x)+dx,Y(y)+dy,css("--fg"),13); };
+  if(c[0]===0){ dot(0,0,"Γ",12,12); dot(PI,0,"X",-12,-12); dot(0,PI,"X",12,12); dot(-PI,0,"X",12,-12); dot(0,-PI,"X",12,12); }
+  else { dot(PI,PI,"M",12,12); dot(PI,0,"X",12,12); dot(0,PI,"X",12,-12); dot(2*PI,PI,"X",-12,-12); dot(PI,2*PI,"X",-12,12); }
+}
+function posAt(ph){ // position at time ph (0..T) along the orbit
+  const ts=orb.ts; let i=0, j=ts.length-1; while(j-i>1){ const m=(i+j)>>1; if(ts[m]<=ph) i=m; else j=m; }
+  const f=(ph-ts[i])/Math.max(ts[j]-ts[i],1e-12); return [orb.pts[i][0]+f*(orb.pts[j][0]-orb.pts[i][0]), orb.pts[i][1]+f*(orb.pts[j][1]-orb.pts[i][1])];
+}
+function drawR(){
+  const {ctx,w,h}=setupCanvas($("cr")); ctx.clearRect(0,0,w,h);
+  const k0=orb.pts[0], R=orb.pts.map(p=>[p[1]-k0[1], -(p[0]-k0[0])]);   // r = -(z x dk), units hbar c / eH a
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity; R.forEach(r=>{x0=Math.min(x0,r[0]);x1=Math.max(x1,r[0]);y0=Math.min(y0,r[1]);y1=Math.max(y1,r[1]);});
+  const span=Math.max(x1-x0,y1-y0,0.3), sc=(Math.min(w,h)-60)/span, cx=(x0+x1)/2, cy=(y0+y1)/2;
+  const X=x=>w/2+(x-cx)*sc, Y=y=>h/2-(y-cy)*sc;
+  const col=orb.ccw?css("--blue"):css("--amber");
+  ctx.strokeStyle=col; ctx.lineWidth=3; ctx.beginPath(); R.forEach((r,i)=>{ i?ctx.lineTo(X(r[0]),Y(r[1])):ctx.moveTo(X(r[0]),Y(r[1])); }); ctx.stroke();
+  const p=posAt(phase), r=[p[1]-k0[1], -(p[0]-k0[0])];
+  ctx.fillStyle=col; ctx.strokeStyle=css("--panel"); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(X(r[0]),Y(r[1]),7,0,TAU); ctx.fill(); ctx.stroke();
+  // scale bar: one unit of hbar c/(eHa)
+  const bx=18, by=h-18; ctx.strokeStyle=css("--muted"); ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+sc,by); ctx.stroke();
+  label(ctx,"ħc/eHa",bx+sc/2,by-10,css("--muted"),11);
+}
+function drawOrbit(retrace){
+  if(retrace||!orb||orb.E!==S.E||orb.tp!==S.tp){ orb=traceOrbit(S.E,S.tp); phase=0; }
+  drawK(); drawR();
+  const kind = orb.ccw ? "סביב <span class=\"num\">Γ</span>, נגד כיוון השעון: מסלול של אלקטרון" : "סביב <span class=\"num\">M</span>, עם כיוון השעון: מסלול של חור";
+  $("oinfo").innerHTML=`<h3>המסלול</h3>
+  <p>${kind}</p>
+  <p>תחתית הפס: <span class="num">${fmt(eBot(S.tp))} t</span>, פסגה: <span class="num">${fmt(eTop(S.tp))} t</span></p>
+  <p>נקודות האוכף X: <span class="num">ε(X) = ${fmt(eX(S.tp))} t</span> (הקו המקווקו)</p>
+  <p>הנקודה נעה לאט במקום שבו <span class="num">|∇ε|</span> קטן.</p>`;
+}
+function tick(now){
+  if(S.playing && orb){
+    if(last!==null){ const dt=Math.min(now-last,60)/1000; phase=(phase+dt*Math.max(orb.T,1e-6)/Math.min(6,Math.max(3,orb.T/2)))%orb.T; }
+    last=now; drawK(); drawR();
+  } else last=null;
+  requestAnimationFrame(tick);
+}
+/* the animation clock: the dot takes T/v seconds per turn with v chosen so a turn near the band edge
+   lasts about 3 s; the speed along the orbit is |grad eps|, so the dot slows near the saddle points */
+
+/* ---------------- panel 2: shifted Fermi sea ---------------- */
+const NF=360; let sortedE=null;
+function fermiLevel(ne){
+  if(!sortedE){ const a=new Float64Array(NF*NF); let m=0;
+    for(let i=0;i<NF;i++) for(let j=0;j<NF;j++) a[m++]=eps(-PI+TAU*(i+0.37)/NF,-PI+TAU*(j+0.61)/NF,0);
+    sortedE=a.sort(); }
+  if(ne>=2) return Infinity;
+  return sortedE[Math.min(sortedE.length-1,Math.max(0,Math.round(ne/2*sortedE.length)-1))];
+}
+function drawFermi(){
+  const {ctx,w,h}=setupCanvas($("cf")); ctx.clearRect(0,0,w,h);
+  const eF=fermiLevel(S.ne), d=S.sh*PI, c = S.ne<=1 ? [0,0] : [PI,PI];
+  const sz=Math.min(w,h)-36, ox=(w-sz)/2, oy=(h-sz)/2, m=220, cell=sz/m;
+  const cOcc=mix(hex2rgb(css("--soft")),hex2rgb(css("--blue")),0.25), cGain=hex2rgb(css("--blue")), cLost=mix(hex2rgb(css("--soft")),hex2rgb(css("--rose")),0.6), cEmp=hex2rgb(css("--panel"));
+  for(let i=0;i<m;i++) for(let j=0;j<m;j++){
+    const kx=c[0]-PI+TAU*(i+0.5)/m, ky=c[1]+PI-TAU*(j+0.5)/m;
+    const o0=eps(kx,ky,0)<=eF, o1=eps(kx+d,ky,0)<=eF;      // f(k) = f0(k - dk), dk = -d x
+    const col = o0&&o1?cOcc : (o1?cGain:(o0?cLost:cEmp));
+    ctx.fillStyle=`rgb(${col.join(",")})`; const x0=Math.floor(ox+i*cell), y0=Math.floor(oy+j*cell);
+    ctx.fillRect(x0,y0,Math.floor(ox+(i+1)*cell)-x0+1,Math.floor(oy+(j+1)*cell)-y0+1);
+  }
+  const X=x=>ox+(x-c[0]+PI)/TAU*sz, Y=y=>oy+(c[1]+PI-y)/TAU*sz;
+  if(isFinite(eF)){ // equilibrium Fermi line
+    const n=161; ctx.strokeStyle=css("--fg"); ctx.setLineDash([5,4]); ctx.lineWidth=1.3; ctx.beginPath();
+    for(let i=0;i<n-1;i++) for(let j=0;j<n-1;j++){
+      const P=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]], v=P.map(q=>eps(c[0]-PI+TAU*q[0]/(n-1), c[1]-PI+TAU*q[1]/(n-1),0)-eF), pts=[];
+      for(let e=0;e<4;e++){ const p=v[e], q=v[(e+1)%4]; if((p<0)!==(q<0)){ const fr=p/(p-q), A=P[e], B=P[(e+1)%4]; pts.push([A[0]+fr*(B[0]-A[0]), A[1]+fr*(B[1]-A[1])]); } }
+      for(let k=0;k+1<pts.length;k+=2){ const a=pts[k], b=pts[k+1];
+        ctx.moveTo(X(c[0]-PI+TAU*a[0]/(n-1)),Y(c[1]-PI+TAU*a[1]/(n-1))); ctx.lineTo(X(c[0]-PI+TAU*b[0]/(n-1)),Y(c[1]-PI+TAU*b[1]/(n-1))); }
+    } ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle=css("--edge"); ctx.lineWidth=1.4; ctx.strokeRect(ox,oy,sz,sz);
+  const dot=(x,y,s,dx,dy)=>{ ctx.fillStyle=css("--fg"); ctx.beginPath(); ctx.arc(X(x),Y(y),3.2,0,TAU); ctx.fill(); label(ctx,s,X(x)+dx,Y(y)+dy,css("--fg"),13); };
+  if(c[0]===0) dot(0,0,"Γ",12,12); else dot(PI,PI,"M",12,12);
+  // shift arrow
+  if(d>0){ const ax=X(c[0]-0.45*PI), ay=Y(c[1]-0.8*PI), L=d/TAU*sz; ctx.strokeStyle=css("--fg"); ctx.fillStyle=css("--fg"); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax-L,ay); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ax-L-7,ay); ctx.lineTo(ax-L+2,ay-5); ctx.lineTo(ax-L+2,ay+5); ctx.closePath(); ctx.fill();
+    label(ctx,"δk",ax-L/2,ay-12,css("--fg"),12); }
+  let txt;
+  if(S.ne>=2) txt="פס מלא: ההזזה מעבירה את הפס לעצמו, ואין זרם (משוואה 4).";
+  else if(S.ne<=1) txt="הכיס המאוכלס סביב <span class=\"num\">Γ</span> זז כולו ב-<span class=\"num\">δk</span>: מצבים התאכלסו בצד אחד והתרוקנו בצד השני.";
+  else txt="הכיס הריק סביב <span class=\"num\">M</span> זז גם הוא ב-<span class=\"num\">δk</span>, כמו כל המצבים בפס.";
+  $("finfo").innerHTML=`<h3>מה רואים</h3><p>${txt}</p><p>בשיווי משקל: <span class="num">ε_F = ${isFinite(eF)?fmt(eF):"—"}${isFinite(eF)?" t":""}</span></p>`;
+}
+function legendColors(){ $("swo").style.background=`rgb(${mix(hex2rgb(css("--soft")),hex2rgb(css("--blue")),0.25).join(",")})`;
+  $("swg").style.background=css("--blue"); $("swl").style.background=`rgb(${mix(hex2rgb(css("--soft")),hex2rgb(css("--rose")),0.6).join(",")})`; $("swe").style.background=css("--panel"); }
+
+function drawAll(){ $("eno").textContent=fmt(S.E); $("tpo").textContent=fmt(S.tp); $("neo").textContent=S.ne.toFixed(2); $("sho").textContent=S.sh.toFixed(2);
+  legendColors(); drawOrbit(false); drawFermi(); }
+function clampE(){ const lo=eBot(S.tp)+0.05, hi=eTop(S.tp)-0.05; const el=$("en"); el.min=lo.toFixed(2); el.max=hi.toFixed(2);
+  if(S.E<lo) S.E=lo; if(S.E>hi) S.E=hi; if(Math.abs(S.E-eX(S.tp))<0.02) S.E=eX(S.tp)+(S.E>=eX(S.tp)?0.02:-0.02); el.value=S.E; }
+$("en").addEventListener("input",e=>{ S.E=+e.target.value; clampE(); $("eno").textContent=fmt(S.E); drawOrbit(true); });
+$("tp").addEventListener("input",e=>{ S.tp=+e.target.value; $("tpo").textContent=fmt(S.tp); clampE(); $("eno").textContent=fmt(S.E); drawOrbit(true); });
+$("play").addEventListener("click",()=>{ S.playing=!S.playing; $("play").textContent=S.playing?"עצירה":"הפעלה"; });
+$("ne").addEventListener("input",e=>{ S.ne=+e.target.value; $("neo").textContent=S.ne.toFixed(2); drawFermi(); });
+$("sh").addEventListener("input",e=>{ S.sh=+e.target.value; $("sho").textContent=S.sh.toFixed(2); drawFermi(); });
+
+function fitFrame(){ try{ const fe=window.frameElement; if(!fe) return;
+  const pd=fe.ownerDocument, hh=Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)+48;
+  let st=pd.getElementById("viz-fit"); if(!st){ st=pd.createElement("style"); st.id="viz-fit"; pd.head.appendChild(st); }
+  st.textContent=`article div:has(> iframe[src*="/viz/"]){display:block!important;width:100%!important;padding-bottom:0!important;height:${hh}px!important}
+article iframe[src*="/viz/"]{position:absolute;inset:0;width:100%;height:100%;border:0}`;
+}catch(e){} }
+let rt=null; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ drawAll(); fitFrame(); },60); });
+window.addEventListener("load",fitFrame);
+if(window.ResizeObserver) new ResizeObserver(fitFrame).observe(document.querySelector(".wrap"));
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawAll());
+$("en").value=S.E; $("tp").value=S.tp; $("ne").value=S.ne; $("sh").value=S.sh;
+clampE(); drawAll(); fitFrame(); requestAnimationFrame(tick);
+window.__orb = { S, eps, grad, traceOrbit, fermiLevel, drawAll, get orb(){ return orb; },
+  setPhase:f=>{ phase=f*orb.T; drawK(); drawR(); } };
+})();
+</script>
+</body>
+</html>
