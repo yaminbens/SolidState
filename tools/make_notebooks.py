@@ -1479,7 +1479,7 @@ print(f"2 |V_G| for G = 2 pi / a:           {1000 * 2 * abs(V_G(1)):8.3f} meV")
 
 # ------------------------------------------------------------------ week 11
 w11 = [
-("md", header(11, "שבוע 11 · קשירה הדוקה: פסים וצפיפות המצבים", "הדגמה לתרגול 11 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
+("md", header(11, "שבוע 11 · קשירה הדוקה: פסים ומשטח פרמי", "הדגמה לתרגול 11 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
 ## תיאור ההדגמה
 במודל הקשירה ההדוקה עם מספר אורביטלים באטום (משוואה (1) בתרגול 11), לכל $\mathbf k$ פותרים בעיית ערכים עצמיים בגודל מספר האורביטלים:
 $$\sum_nH_{mn}(\mathbf k)\,\alpha_n=\varepsilon\,\alpha_m,\qquad H_{mn}(\mathbf k)=E_m\delta_{mn}-\beta_{mn}-\sum_{\mathbf R\neq0}t_{mn}(\mathbf R)\,e^{i\mathbf k\cdot\mathbf R}.$$
@@ -1488,17 +1488,15 @@ $$\sum_nH_{mn}(\mathbf k)\,\alpha_n=\varepsilon\,\alpha_m,\qquad H_{mn}(\mathbf 
 - **אורביטל $s$ אחד:** $t(\mathbf R)=t$ לכל השכנים, ויש פס אחד, $\varepsilon(\mathbf k)=\varepsilon_0-t\sum_{\mathbf R}\cos(\mathbf k\cdot\mathbf R)$ (משוואה (2) בתרגול).
 - **אורביטלי $p$, אחד לכל ממד:** מטריצת המעבר לשכן $\mathbf R$ היא $t(\mathbf R)=t_\sigma\hat{\mathbf R}\hat{\mathbf R}^T+t_\pi\left(\mathbb I-\hat{\mathbf R}\hat{\mathbf R}^T\right)$, עם $t_\sigma$ לאורך הקשר ו-$t_\pi$ בניצב לו (תרגול 11, סעיף 2), ויש פס לכל ממד.
 
-המחברת מחשבת את הפסים על רשת צפופה של נקודות $\mathbf k$, ובונה מהם את צפיפות המצבים $g(\varepsilon)$ כהיסטוגרמה. ממנה מוצאים את אנרגיית פרמי עבור מספר נתון של אלקטרונים לאטום. לאורביטל $s$ משווים גם לצפיפות המצבים של אלקטרון חופשי עם המסה האפקטיבית של תחתית הפס.
+המחברת מחשבת את הפסים על רשת צפופה של נקודות $\mathbf k$, ומוצאת מהם את רוחב הפס ואת אנרגיית פרמי עבור מספר נתון של אלקטרונים לאטום.
 
-**יחידות:** אורכים ביחידות של $a$, ואנרגיות ביחידות של איבר המעבר, $t$ או $|t_\sigma|$. האנרגיות נמדדות מ-$\varepsilon_0$, או מ-$E'=E_p-\beta$ לאורביטלי $p$. צפיפות המצבים היא למצבים לאטום, כולל שני מצבי ספין, כך שהשטח מתחת לגרף הוא 2 לכל פס.
+**יחידות:** אורכים ביחידות של $a$, ואנרגיות ביחידות של איבר המעבר, $t$ או $|t_\sigma|$. האנרגיות נמדדות מ-$\varepsilon_0$, או מ-$E'=E_p-\beta$ לאורביטלי $p$.
 
 לצד המחברת יש גם [דף אינטראקטיבי](https://yaminbens.github.io/SolidState/week11-tb) עם פס $s$ ופס $p_x$ בסריג ריבועי, וחפיפה של פסי $s$ ו-$p$.
 """),
 ("code", """
 import numpy as np
 import matplotlib.pyplot as plt
-from itertools import combinations
-from math import gamma
 """),
 ("md", r"""
 ### ⚙️ פרמטרים
@@ -1507,8 +1505,7 @@ from math import gamma
 - `t` – איבר המעבר של אורביטל $s$.
 - `t_sigma`, `t_pi` – איברי המעבר של אורביטלי $p$, לאורך הקשר ובניצב לו.
 - `electrons_per_atom` – מספר אלקטרוני ההולכה לאטום (עד 2 לכל פס).
-- `n_points` – מספר נקודות $\mathbf k$ בסך הכל (יותר: חלק יותר, איטי יותר).
-- `bins` – מספר העמודות בהיסטוגרמה.
+- `n_points` – מספר נקודות $\mathbf k$ בסך הכל (יותר: מדויק יותר, איטי יותר).
 """),
 ("code", """
 # ---- Parameters ----
@@ -1519,7 +1516,6 @@ t_sigma = -1.0              # p hopping along the bond (energy unit |t_sigma| fo
 t_pi = 0.25                 # p hopping perpendicular to the bond
 electrons_per_atom = 1.0    # conduction electrons per atom (up to 2 per band)
 n_points = 1_000_000        # total number of k points
-bins = 120                  # histogram bins
 """),
 ("md", r"""
 ### 1. הפסים
@@ -1585,67 +1581,17 @@ for b in range(nb):
 plt.tight_layout(); plt.show()
 """),
 ("md", r"""
-### 2. צפיפות המצבים
-ההיסטוגרמה של כל ערכי האנרגיה של כל הפסים, מנורמלת כך שהשטח מתחתיה הוא 2 מצבים לאטום לכל פס. המצבים מתחת לאנרגיית פרמי מאוכלסים.
-
-> 🔮 **נחשו:** האם צפיפות המצבים תהיה גדולה יותר בקצות הפס או באמצעו? ומה יקרה לה בתחתית של פס $p$ כאשר `t_pi` קטן?
-"""),
-("code", """
-Eall = E.ravel()
-h, edges = np.histogram(Eall, bins=bins, range=(Eall.min(), Eall.max()))
-de = edges[1] - edges[0]
-centres = 0.5 * (edges[1:] + edges[:-1])
-g = 2 * h / (len(K) * de)                 # states per atom per unit energy, both spins
-
-plt.figure(figsize=(6, 3.4))
-plt.plot(centres, g, color="C0", lw=1.8, label="tight binding")
-plt.fill_between(centres, 0, g, where=centres <= eF, color="C0", alpha=0.2, label="occupied")
-plt.axvline(eF, color="C1", lw=1.5, ls="-.", label="Fermi energy")
-plt.xlabel(f"energy / {unit}"); plt.ylabel(f"g  [states per atom per {unit}]")
-plt.ylim(0, 1.15 * np.percentile(g, 99)); plt.legend(frameon=False)
-plt.show()
-print(f"g at the Fermi energy: {np.interp(eF, centres, g):.3f} per atom per {unit}")
-"""),
-("md", r"""
-### 3. השוואה לאלקטרון חופשי עם מסה אפקטיבית
-לאורביטל $s$: ליד תחתית הפס, $\mathbf k=0$, אפשר לפתח $\varepsilon(\mathbf k)\approx\varepsilon_{\min}+\frac12\mathbf k^T M\mathbf k$, ולפי משוואה (3) בתרגול $M=\hbar^2(m^*)^{-1}=t\sum_{\mathbf R}\mathbf R\mathbf R^T$. צפיפות המצבים של אלקטרון חופשי עם אותה מסה היא הקו המקווקו. לשם כך צריך גם את הנפח לאטום, $v$; המחברת מוצאת אותו כנפח הקטן ביותר של תא שנפרש על ידי $d$ מהשכנים. עם `orbitals = "p"` החלק הזה מדלג על החישוב.
-
-> 🔮 **נחשו:** בכמה מרוחב הפס, מעל התחתית, הקירוב הזה עדיין טוב?
-"""),
-("code", """
-if orbitals != "s":
-    print('This part compares an s band with a free electron; it is skipped for orbitals = "p".')
-else:
-    M = t * R.T @ R                                            # hbar^2 / m*  (units t a^2)
-    v = min(abs(np.linalg.det(R[list(c)])) for c in combinations(range(len(R)), d)
-            if abs(np.linalg.det(R[list(c)])) > 1e-9)           # volume per atom (units a^d)
-    Vd = np.pi ** (d / 2) / gamma(d / 2 + 1)                    # volume of the unit ball in d dimensions
-    D = centres - Eall.min()
-    g_free = np.where(D > 0, 2 * v * Vd * (d / 2) * 2 ** (d / 2) * np.abs(D) ** (d / 2 - 1)
-                      / (np.sqrt(np.linalg.det(M)) * (2 * np.pi) ** d), 0.0)
-    print("hbar^2/m* tensor (units t a^2):"); print(M)
-    print(f"volume per atom v = {v:.3f} a^{d}")
-
-    lower = centres < 0.5 * (Eall.min() + Eall.max())
-    plt.figure(figsize=(6, 3.4))
-    plt.plot(centres, g, color="C0", lw=1.8, label="tight binding")
-    plt.plot(centres[lower], g_free[lower], "--", color="C1", lw=1.6, label="effective mass")
-    plt.xlabel("energy / t"); plt.ylabel("g  [states per atom per t]")
-    plt.ylim(0, 1.15 * np.percentile(g, 99)); plt.legend(frameon=False)
-    plt.show()
-"""),
-("md", r"""
 ### 💬 שאלות לדיון
-1. בסריג הריבועי עם `orbitals = "s"` צפיפות המצבים מתבדרת באמצע הפס. היכן באזור ברילואן נמצאים המצבים שבאנרגיה הזו, ומה מיוחד בפס שם?
-2. עם `orbitals = "p"`, `t_sigma = -1` ו-`t_pi = 0.25`, לצפיפות המצבים יש מדרגה בתחתית הפס ושני שיאים בתוך הפס. מה קובע את גובה המדרגה, ובאילו אנרגיות נמצאים השיאים?
-3. הקטינו את `t_pi` ל-`0.02`. כיצד משתנים צפיפות המצבים והקווים שווי האנרגיה, ומדוע הם דומים לאלה של שרשרת?
+1. עם `orbitals = "p"`, `t_sigma = -1` ו-`t_pi = 0.25` בסריג הריבועי: היכן נמצא המינימום של כל אחד משני הפסים, ומדוע הקווים שווי האנרגיה סביבו אליפסות ולא מעגלים?
+2. היכן באזור ברילואן הפסים של $p_x$ ושל $p_y$ שווים?
+3. הקטינו את `t_pi` ל-`0.02`. כיצד משתנים הקווים שווי האנרגיה של פס $p_x$, ומדוע הם דומים לאלה של שרשרת?
 
 <details>
 <summary>🗝️ הכוונה לתשובות (לחצו לפתיחה)</summary>
 
-1. תרגול 11, משוואה (5) ותרגיל 3(ב) (נקודות האוכף X ו-Y של פס $s$).
-2. תרגול 11, תרגיל 3(א) (המדרגה בתחתית פס $p_x$) ותרגיל 3(ב) (נקודות האוכף $\Gamma$ ו-M של פס $p_x$).
-3. תרגול 11, תרגיל 3(ג) (צפיפות המצבים של שרשרת), ותרגיל 1 (הפסים של אורביטלי $p$).
+1. תרגול 11, תרגיל 1(ד) (המינימום ב-X ומטריצת המסה).
+2. תרגול 11, תרגיל 1(ג) (הניוון על האלכסונים).
+3. תרגול 11, משוואה (4): עם $t_\pi\to0$ פס $p_x$ תלוי רק ב-$k_x$.
 
 אם אינכם יודעים לענות על אחת השאלות, חזרו לסעיף המתאים בתרגול.
 
@@ -1660,9 +1606,9 @@ else:
 w12 = [
 ("md", header(12, "שבוע 12 · דינמיקה סמי-קלאסית: מסלולים בשדה מגנטי", "הדגמה לתרגול 12 · מבוא למצב מוצק תשפ״ז · אוניברסיטת תל אביב") + r"""
 ## תיאור ההדגמה
-פס של קשירה הדוקה בשני ממדים, $\varepsilon(\mathbf k)=\varepsilon_0-t\sum_{\mathbf R}e^{i\mathbf k\cdot\mathbf R}$, כמו במחברת של שבוע 11, ושדה מגנטי $\mathbf H=H\hat{\mathbf z}$ ניצב למישור. לפי משוואות התנועה של אלקטרון בפס,
+פס של קשירה הדוקה בשני ממדים, $\varepsilon(\mathbf k)=\varepsilon_0-t\sum_{\mathbf R}e^{i\mathbf k\cdot\mathbf R}$, כמו בתרגול 11, ושדה מגנטי $\mathbf H=H\hat{\mathbf z}$ ניצב למישור. לפי משוואות התנועה של אלקטרון בפס,
 $$\hbar\dot{\mathbf k}=-\frac ec\,\mathbf v\times\mathbf H,\qquad\mathbf v=\frac1\hbar\nabla_{\mathbf k}\varepsilon\qquad\Longrightarrow\qquad\dot{\mathbf k}=\frac{eH}{\hbar^2c}\,\hat{\mathbf z}\times\nabla_{\mathbf k}\varepsilon ,$$
-כלומר הנקודה $\mathbf k$ נעה לאורך קו שווה אנרגיה. המחברת עוקבת מספרית אחרי מסלול אחד בכל אנרגיה, מציירת אותו במרחב $\mathbf k$ ובמרחב הממשי, ומודדת את זמן המחזור $T$. ממנו מוגדרת המסה הציקלוטרונית, $m_c=eHT/2\pi c$, שמושווית ל-$\pi\hbar^2g(\varepsilon)$, כאשר $g$ היא צפיפות המצבים ליחידת שטח מספירת מצבים, כמו בשבוע 11.
+כלומר הנקודה $\mathbf k$ נעה לאורך קו שווה אנרגיה. המחברת עוקבת מספרית אחרי מסלול אחד בכל אנרגיה, מציירת אותו במרחב $\mathbf k$ ובמרחב הממשי, ומודדת את זמן המחזור $T$. ממנו מוגדרת המסה הציקלוטרונית, $m_c=eHT/2\pi c$, שמושווית ל-$\pi\hbar^2g(\varepsilon)$, כאשר $g$ היא צפיפות המצבים ליחידת שטח מספירת מצבים (תרגול 12, סעיף 1).
 
 **יחידות:** אורכים ביחידות של $a$, אנרגיות ביחידות של $t$ ו-$\varepsilon_0=0$, זמן ביחידות של $\hbar^2c/(eHa^2t)$, ומסה ביחידות של $\hbar^2/(ta^2)$. במסלול במרחב הממשי, מרחקים ביחידות של $\hbar c/(eHa)$.
 
@@ -1763,7 +1709,7 @@ plt.tight_layout(); plt.show()
 """),
 ("md", r"""
 ### 2. המסה הציקלוטרונית ומספירת המצבים
-לאורך כל הפס: זמן המחזור של המסלול שעובר בנקודת ההתחלה, בצורת $m_c=eHT/2\pi c$ (הנקודות), ולצידו $\pi\hbar^2g(\varepsilon)$, כאשר $g$ היא צפיפות המצבים ליחידת שטח (הקו), מהיסטוגרמה על אזור ברילואן כמו במחברת של שבוע 11.
+לאורך כל הפס: זמן המחזור של המסלול שעובר בנקודת ההתחלה, בצורת $m_c=eHT/2\pi c$ (הנקודות), ולצידו $\pi\hbar^2g(\varepsilon)$, כאשר $g$ היא צפיפות המצבים ליחידת שטח (הקו), מהיסטוגרמה על אזור ברילואן.
 
 > 🔮 **נחשו:** מה קורה לזמן המחזור כשהמסלול עובר דרך נקודת אוכף, שבה $\nabla_{\mathbf k}\varepsilon=0$?
 """),
@@ -1803,13 +1749,15 @@ for E, m, sg in list(zip(Es, mc, sign))[:: max(1, n_energies // 10)]:
 1. מדוע הנקודה $\mathbf k$ מקיפה את המסלול בכיוונים הפוכים ליד תחתית הפס וליד הפסגה שלו?
 2. מדוע המסלול במרחב הממשי זהה בצורתו למסלול במרחב $\mathbf k$?
 3. מדוע זמן המחזור מתבדר באנרגיה אחת בתוך הפס, ומה מיוחד באנרגיה הזו בצפיפות המצבים?
+4. ליד תחתית הפס $\pi\hbar^2g$ כמעט קבוע. מה קובע את ערכו?
 
 <details>
 <summary>🗝️ הכוונה לתשובות (לחצו לפתיחה)</summary>
 
 1. תרגול 12, תרגיל 1(א) ו-1(ב) (כיוון המהירות ביחס למסלול ליד Γ וליד M), ומשוואה (1).
 2. תרגול 12, סעיף 1, משוואה (2).
-3. תרגול 12, תרגיל 1(ג) (ההתבדרות הלוגריתמית של $m_c$ ליד X), ותרגול 11, תרגיל 3(ב) (נקודות האוכף וסינגולריות ואן הוב).
+3. תרגול 12, תרגיל 1(ג) (ההתבדרות של $m_c$ ושל $g$ ליד X, סינגולריות ואן הוב).
+4. תרגול 12, תרגיל 1(א) ($m_c=m^*$ ו-$g=m^*/\pi\hbar^2$, המדרגה בתחתית הפס).
 
 אם אינכם יודעים לענות על אחת השאלות, חזרו לסעיף המתאים בתרגול.
 
